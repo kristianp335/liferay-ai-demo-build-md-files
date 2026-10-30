@@ -3,13 +3,13 @@
     "fileName": [
       "WHO_YOU_ARE.md"
     ]
-  },    
-  "checkpointing": {
-    "enabled": false  
   },
-  "experimental": { 
-    "enableAgents": true 
-  },  
+  "checkpointing": {
+    "enabled": false
+  },
+  "experimental": {
+    "enableAgents": true
+  },
   //"model": {
   //  "name": "gemini-3.8-flash"
   //},
@@ -35,5 +35,8 @@
         "Authorization": "Basic $LIFERAY_MCP_BASIC_AUTH"
       }
     }
+  },
+  "general": {
+    "preferredEditor": "vscode"
   }
 }

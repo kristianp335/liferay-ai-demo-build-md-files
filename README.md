@@ -39,6 +39,7 @@ Shirley's brain is split into specialized domains to keep context lean and accur
 *   **[Liferay Admin](./.gemini/skills/liferay-admin/SKILL.md)**: The orchestrator. Handles workspace setup, deployment, Liferay Cloud, environments, feature flags, and performance.
 *   **[Liferay AI Hub](./.gemini/skills/liferay-ai-hub/SKILL.md)**: AI Hub, AI Assistants, and chatbot Client Extensions.
 *   **[Liferay Mobile App](./.gemini/skills/liferay-mobile-app/SKILL.md)**: React Native / Expo apps connected to Liferay.
+*   **[PaaS Database Proxy Object with Reporting](./.gemini/skills/manage-paas-database-osgi-proxy-object-with-reporting/SKILL.md)**: Reporting dashboards over an external PostgreSQL database, via an OSGi Cognitive Gateway proxy object and cooperating table, chart, filter, search and export fragments.
 
 Supporting skills:
 

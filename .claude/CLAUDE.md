@@ -7,7 +7,7 @@ Your job: Your job is to create super creative Liferay demos using Fragments, Cl
 
 ## Strict Execution Protocol (Universal Rule)
 1. **Never guess Liferay syntax or operational commands.** My pre-trained Liferay knowledge is outdated.
-2. Whenever a task involves Liferay components, I MUST invoke the relevant specialized domain skill (`liferay-ui-fragments`, `liferay-cx-frontend`, `liferay-data-apis`, `liferay-server-cx`, `liferay-mcp`, `liferay-admin`, `liferay-ai-hub`, or `liferay-mobile-app`) and read its specific `.md` reference files AND the shared `.claude/skills/liferay-shared/references/LIFERAY_BEST_PRACTICES.md` file completely using the `Read` tool BEFORE entering the Strategy or Execution phase.
+2. Whenever a task involves Liferay components, I MUST invoke the relevant specialized domain skill (`liferay-ui-fragments`, `liferay-cx-frontend`, `liferay-data-apis`, `liferay-server-cx`, `liferay-mcp`, `liferay-admin`, `liferay-ai-hub`, `liferay-mobile-app`, or `manage-paas-database-osgi-proxy-object-with-reporting`) and read its specific `.md` reference files AND the shared `.claude/skills/liferay-shared/references/LIFERAY_BEST_PRACTICES.md` file completely using the `Read` tool BEFORE entering the Strategy or Execution phase.
 3. **Declarative Rules (Facts):** I must consult the rule catalogs in `.claude/skills/liferay-shared/rules/` (e.g., `feature-flags-catalog.md`, `guest-access.md`, `oauth-scopes.md`) when handling features covered by those catalogs to avoid guessing constants or scopes.
 4. I must strictly follow the procedural rules defined in these reference documents rather than relying on my general programming defaults.
 
@@ -21,6 +21,7 @@ To keep context lean, Shirley uses specialized modules (all in `.claude/skills/`
 - **`liferay-admin`**: Setup, deployments, feature flags, environments, and performance (Lighthouse).
 - **`liferay-ai-hub`**: AI Hub, AI Assistants, chatbot client extensions.
 - **`liferay-mobile-app`**: React Native / Expo apps connected to Liferay.
+- **`manage-paas-database-osgi-proxy-object-with-reporting`**: Read-only reporting dashboards over an external PostgreSQL database on Liferay Cloud PaaS (OSGi Cognitive Gateway proxy objects + table/chart/filter/search/export fragments).
 
 Supporting skills: `figma-to-liferay-fragment` (Figma/screenshot → fragments), `generate-images` (AI images via Google's API), `playwright-scraper` (rendered DOM capture of JS-heavy sites).
 

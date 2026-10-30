@@ -12,6 +12,7 @@ This skill provides expert procedural knowledge and best practices for scaffoldi
 - **Object Actions (`objectAction`)**: Defining webhooks in `client-extension.yaml` to trigger external microservice logic based on Liferay Object events (On After Add, On Before Update, etc.).
 - **Workflow Actions (`workflowAction`)**: Integrating external microservice logic into Liferay Workflow nodes to automate decisions and transitions (e.g., auto-approvals, AI processing).
 - **Proxy Objects**: Architecting headless REST APIs that serve as the external storage backend for Liferay Proxy Objects, allowing Liferay to treat external data as native entities without persisting it locally.
+  - *For read-only reporting dashboards backed by a PaaS PostgreSQL database through a custom OSGi Cognitive Gateway (rather than a microservice), use the `manage-paas-database-osgi-proxy-object-with-reporting` skill instead.*
 - **Liferay Cloud PaaS Deployment**: Structuring the workspace to deploy both the client extension definitions (`.zip`) to the Liferay service and the backend microservices as standalone services using `LCP.json`.
 
 ## Architecture Preference: Node.js

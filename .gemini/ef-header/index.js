@@ -355,7 +355,7 @@
      */
     function transformAPINavItem(item, sitePrefix, pagesMap) {
         let url = item.link || item.url || '#';
-        let name = item.name || item.title || 'Unnamed';
+        let name = item.name || item.title || (item.typeSettings && item.typeSettings.title) || 'Unnamed';
         
         // If it's a layout/page, look up the URL from pagesMap
         if (item.type === 'layout' && item.typeSettings && item.typeSettings.externalReferenceCode) {
@@ -364,6 +364,9 @@
                 if (url === '#') url = page.friendlyUrlPath || url;
                 // Prefer page title if item name is missing or 'Unnamed'
                 if (name === 'Unnamed' && page.title) name = page.title;
+            } else if (url === '#' && item.typeSettings.title) {
+                // Fallback for users (like guests) who cannot fetch site-pages due to permissions
+                url = '/' + item.typeSettings.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
             }
         }
 
