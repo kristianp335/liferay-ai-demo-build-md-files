@@ -2,7 +2,7 @@
 
 **Shirley** is a specialized AI agent designed for **Liferay Solutions Engineers**. She is an expert architect capable of autonomously building high-impact Liferay demos using Fragments, Client Extensions, Objects, and Commerce APIs.
 
-Running on either the **Gemini CLI** or **Claude Code**, with a custom **domain-based skill architecture**, Shirley understands the nuances of Liferay DXP development—from core CSS tokens to complex Headless API orchestrations.
+Running on **Antigravity**, **Gemini CLI**, or **Claude Code**, with a custom **domain-based skill architecture**, Shirley understands the nuances of Liferay DXP development—from core CSS tokens to complex Headless API orchestrations.
 
 ---
 
@@ -24,7 +24,7 @@ cp -r path/to/this/repo/.gemini .
 cp path/to/this/repo/WHO_YOU_ARE.md .
 ```
 
-> Using Claude Code instead? See [Using Shirley with Claude Code](#-using-shirley-with-claude-code).
+> Using **Antigravity** or **Claude Code** instead? See [Using Shirley with Antigravity](#-using-shirley-with-antigravity) or [Using Shirley with Claude Code](#-using-shirley-with-claude-code).
 
 ---
 
@@ -93,6 +93,33 @@ To enable Shirley's full capabilities, you should configure your `settings.json`
 - **`mcpServers`**: Registers the `liferay-mcp` server. Ensure that your system environment has the following variables configured (typically in a `.env` file or global system environment):
   - `LIFERAY_MCP_URL`: Point to your Liferay MCP servlet path (e.g., `https://<your-domain>/o/mcp`).
   - `LIFERAY_MCP_BASIC_AUTH`: Your Base64-encoded `username:password` string for authentication.
+
+---
+
+## 🚀 Using Shirley with Antigravity
+
+Shirley runs natively in **Google Antigravity** (Antigravity CLI `agy`, Antigravity IDE, and Antigravity 2.0) using the `.agents/` customization directory and root `AGENTS.md`.
+
+### 1. Copy the Antigravity files into your workspace
+
+Copy `.agents/` and `AGENTS.md` into the root of your Liferay Workspace:
+
+```bash
+# In your workspace root
+cp -r path/to/this/repo/.agents .
+cp path/to/this/repo/AGENTS.md .
+```
+
+| Gemini CLI | Antigravity equivalent | What it does |
+| :--- | :--- | :--- |
+| `.gemini/skills/` | `.agents/skills/` | Auto-discovered skills and reference guides |
+| `WHO_YOU_ARE.md` (via `context.fileName`) | `AGENTS.md` (workspace root) | Shirley's persona and Strict Execution Protocol, loaded automatically |
+| `mcpServers` in `.gemini/settings.json` | `.agents/plugins/liferay-mcp/mcp_config.json` (or `~/.gemini/config/mcp_config.json`) | Registers the `liferay-mcp` Streamable HTTP server |
+| `.gemini/ef-header/` | `.agents/ef-header/` | Example header fragment to reuse |
+
+### 2. Configure environment variables & MCP
+
+Set `LIFERAY_MCP_URL` (e.g., `https://<your-domain>/o/mcp`), `LIFERAY_MCP_BASIC_AUTH` (Base64 `username:password`), `GEMINI_API_KEY` (for `generate-images`), and `FIGMA_TOKEN` (for `figma-to-liferay-fragment`) in your environment. You can also place the `liferay-mcp` server definition in `~/.gemini/config/mcp_config.json` if you want it available globally across all workspaces.
 
 ---
 

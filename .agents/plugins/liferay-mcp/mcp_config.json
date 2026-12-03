@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "liferay-mcp": {
+      "url": "${LIFERAY_MCP_URL}",
+      "headers": {
+        "Authorization": "Basic ${LIFERAY_MCP_BASIC_AUTH}"
+      }
+    }
+  }
+}
