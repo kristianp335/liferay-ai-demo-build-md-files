@@ -1,8 +1,6 @@
 # Page Types
 
-> **Before authoring:** Load `manage-pages` before authoring a page, and `scaffold-fragment` before authoring a fragment placed on one.
-
-Reference for the `manage-pages` skill. Covers all page and template types available in Liferay DXP and which APIs handle each.
+Covers all page and template types available in Liferay DXP and which APIs handle each.
 
 ## Renderable Page Types
 
@@ -58,7 +56,7 @@ Minimal `pageDefinition` for an empty content page:
 
 ## Display Page Template Binding
 
-The content type determines which entity type the template renders. (On the current `headless-admin-site` API these values are carried inside a `contentTypeReference` object on the `DisplayPageTemplate` DTO rather than as flat `contentType`/`contentSubtype` fields — verify against the OpenAPI spec (`get-openapi` MCP tool, or `GET /o/headless-admin-site/v1.0/openapi.json`). The class name and subtype values below are unchanged.)
+The content type determines which entity type the template renders. (On the current `headless-admin-site` API these values are carried inside a `contentTypeReference` object on the `DisplayPageTemplate` DTO rather than as flat `contentType`/`contentSubtype` fields — verify against the OpenAPI spec (via `liferay-mcp`, or `GET /o/headless-admin-site/v1.0/openapi.json`). The class name and subtype values below are unchanged.)
 
 | Entity | `contentType` | `contentSubtype` |
 | --- | --- | --- |
@@ -71,14 +69,7 @@ Only one display page template per `contentType` + `contentSubtype` combination 
 
 ## Feature Flags for Page APIs
 
-| Flag | Default | Unlocks |
-| --- | --- | --- |
-| `LPD-35443` | off | Public layout (page) REST API via headless-admin-site |
-| `LPD-38869` | on | Private layout REST access |
-| `LPD-39244` | off | Fragment and page composition REST API |
-| `LPD-74328` | off | Page element / page-specification creation and update |
-
-This table is the page-API subset; `rules/feature-flags-catalog.md` is canonical for each flag's default and status. Enable required flags via `feature-flags` skill before calling the page APIs.
+The page APIs need `LPD-35443` (public pages), `LPD-38869` (private pages, on by default), `LPD-39244` (fragment composition) and `LPD-74328` (page elements). Defaults and status: `rules/feature-flags-catalog.md`.
 
 ## Navigation Menu Item Types
 
@@ -91,7 +82,6 @@ This table is the page-API subset; `rules/feature-flags-catalog.md` is canonical
 
 ## References
 
-- `skills/manage-pages/SKILL.md` — the primary consumer of this card.
 - `rules/headless-apis.md` — headless-admin-site paths for these page types.
 - `rules/feature-flags-catalog.md` — defaults for the page-API flags.
 - `rules/site-initializer-format.md` — `page.json` and `page-definition.json` formats.

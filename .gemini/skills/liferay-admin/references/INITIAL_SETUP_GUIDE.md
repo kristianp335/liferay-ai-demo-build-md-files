@@ -1,35 +1,36 @@
----
-description: Initial setup guide for users brand new to Liferay Workspace
-globs: *
-alwaysApply: true
----
+# Liferay Workspace: Setup and Ground Rules
 
-# Liferay Workspace Setup Guide
-Initial setup guide for users brand new to Liferay Workspace
+## Establish the Context First
 
-For a first time user, follow this sequence
+Read `gradle.properties` in the workspace root:
 
-## 1. Workspace Verification
-- Check for `gradle.properties` and `settings.gradle` in the root directory
-	- If missing, instruct the user to run `blade init -v [version]`
-	- Explain the Liferay Workspace is a generated set of folders and Gradle scripts that manage your SDK and server in one place
-	- If the files exist, skip to step 3
+- `liferay.workspace.product` — the release. **7.4 and later:** prefer client extensions, fragments and objects; suggest OSGi modules only when those cannot do the job. **Before 7.4:** OSGi modules.
+- `liferay.workspace.environment` — the active `configs/<env>/` (default `local`).
+- Gradle dependencies must match `target.platform.version`.
 
-## 2. Bundle Initialization
-- Instruct the user to run `blade server init`
-- Explain this downloads the actual Liferay Portal (Tomcat bundle) into the `/bundles` folder
-- Confirm the `/bundles` folder exists before proceeding
+## New Workspace
 
-## 3. Starting the Server
-- Instruct user to run `blade server start`
-	- Direct the user to watch the logs at `bundles/tomcat/logs/catalina.out`
-	- Inform the user there are different variations depending on their use case
-		- `blade server start -t` starts the server and automatically tails the logs (catalina.out)
-		- `blade server run` starts the server in the foreground and closing the terminal will stop the server
-		- `blade server start -d` starts the server in debug mode (default port 8000)
-	- Do not proceed to development tasks until the user confirms they see "Server startup in [X] ms" and can log in at `http://localhost:8080`
+1. No `gradle.properties` / `settings.gradle` in the root → the user runs `blade init -v <version>`.
+1. `blade server init` downloads the Tomcat bundle into `bundles/`.
+1. `blade server start` (`-t` tails the log, `-d` debug mode on port 8000; `blade server run` runs in the foreground). Wait for `Server startup in [X] ms` in `bundles/tomcat/logs/catalina.out` and a working login at `http://localhost:8080` before building anything.
 
-## 4. Troubleshooting
-If the server fails to start or behaves unexpectedly, use `web_search` to query liferay-learn documentation:
-- Search: `site:github.com/liferay/liferay-learn [error message or topic]`
-- Common issues are documented in `docs/dxp/latest/en/installation-and-upgrades/` within the liferay-learn repository
+Use `blade` by default and `blade gw <task>` for Gradle tasks (`gradlew` is in the workspace root). Never rename the workspace root folder.
+
+## Key Paths
+
+| What | Where |
+| --- | --- |
+| Logs | `bundles/tomcat/logs/` |
+| Properties (source) | `configs/common/`, `configs/<env>/` |
+| OSGi configs | source `configs/<env>/osgi/configs/`, runtime `bundles/osgi/configs/` |
+| Deployed client extensions | `bundles/osgi/client-extensions/` |
+| Modules / client extensions | `modules/`, `client-extensions/` |
+
+## MCP Server
+
+Enable it with `feature.flag.LPD-63311=true` in `configs/local/portal-ext.properties`, then restart. Connection and use: `liferay-mcp/SKILL.md`.
+
+## Where to Look Things Up
+
+- Documentation: the [liferay-learn](https://github.com/liferay/liferay-learn) repository (`docs/dxp/latest/en/...`); search it with `site:github.com/liferay/liferay-learn <topic or error>`.
+- Working samples: `https://github.com/liferay/liferay-portal/tree/master/workspaces/liferay-sample-workspace/client-extensions`. On a CE release, use the matching tag (`/tree/7.4.3.132-ga132`) instead of `master`.

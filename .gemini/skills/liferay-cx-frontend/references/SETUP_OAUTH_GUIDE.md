@@ -1,48 +1,18 @@
----
+# OAuth for Client Extensions
 
-description: Create and configure the OAuth 2.0 application that a client extension needs to call Liferay Headless APIs, and the browser side client a fragment or widget needs to call a CET. Use when a CET of type objectAction, workflowAction, notificationType, batchEngineDataImportTaskExecutor, siteInitializer, or any backend CET requires authenticated API access, or when browser code must call a client extension with a token. Called by scaffold-client-extension automatically when the CET type requires OAuth.
-name: setup-oauth
+Covers the companion OAuth entry a client extension needs to call Liferay's Headless APIs, and the browser-side client a fragment or widget uses to call a client extension. Scope strings: `rules/oauth-scopes.md`. Which OAuth type each CET needs: `rules/client-extension-types.md`.
 
----
+## Pick the OAuth Type and Scopes
 
-# Setup OAuth
+- **Microservice handler CETs** (`objectAction`, `workflowAction`, `notificationType`, `objectEntryManager`, `objectValidationRule`) use `oAuthApplicationUserAgent`. Put the OAuth entry's **top-level key** — not its `name` — in the CET's `oAuth2ApplicationExternalReferenceCode`.
+- **Deploy-time CETs** (`siteInitializer`, `batch`) use `oAuthApplicationHeadlessServer`, referenced by the CET's `oAuthApplicationHeadlessServer` field.
+- Pick the minimum scopes from `rules/oauth-scopes.md`. Examples: an object action that reads and writes entries needs `Liferay.Headless.Object.everything` (+ the object's `c_<name>.everything`); a site initializer needs `Liferay.Headless.Admin.Site.everything`, `Liferay.Headless.Admin.Content.everything`; a batch import needs `Liferay.Headless.Batch.Engine.everything`.
 
-Generate the companion OAuth application entry inside `client-extension.yaml` and verify the deployed application is registered in Liferay.
+Deploy the project; both entries register together.
 
-## When to Invoke
+## Get a Token by Hand (Testing)
 
-- `scaffold-client-extension` identifies a CET type that requires OAuth (see `rules/client-extension-types.md`)
-- A CET is deployed but returns 401 or 403 on Liferay API calls
-- The user says "set up OAuth", "configure OAuth for this extension"
-
-## Workflow
-
-### Identify the Required Scopes
-
-Consult `rules/oauth-scopes.md` for the full scope table. Pick the minimum set that covers what the CET calls.
-
-Examples:
-- Object action that reads and writes entries: `Liferay.Headless.Admin.User.everything`, `Liferay.Headless.Object.everything`
-- Site initializer that creates pages and content: `Liferay.Headless.Admin.Site.everything`, `Liferay.Headless.Admin.Content.everything`
-- Batch data import only: `Liferay.Headless.Batch.Engine.everything`
-
-### Add the OAuth Application Entry to `client-extension.yaml`
-
-The OAuth companion type depends on the consuming CET — check `rules/client-extension-types.md` for the correct type and ERC field name for the CET you are wiring.
-
-Microservice handler CETs (`objectAction`, `workflowAction`, `notificationType`, `objectEntryManager`, `objectValidationRule`) use `oAuthApplicationUserAgent`. The **top level key** of the OAuth entry — **not** its `name` field — is what goes in `oAuth2ApplicationExternalReferenceCode` on the CET.
-
-Deploy time CETs (`siteInitializer`, `batch`) use `oAuthApplicationHeadlessServer`, referenced via the `oAuthApplicationHeadlessServer` field on the CET entry.
-
-Replace `<workspace-id>` with the value of `id` in `client-extension.yaml`.
-
-### Deploy
-
-Run `deploy-and-verify` from the client extension root. Blade copies both entries to Liferay on deploy.
-
-### Token Acquisition (for Manual Testing)
-
-The deployed CET retrieves its token automatically via the Liferay OAuth2 API. For manual testing:
+The client ID and secret are shown in Control Panel → OAuth 2 Administration.
 
 ```bash
 curl \
@@ -53,71 +23,53 @@ curl \
 	| jq '{access_token, token_type, expires_in}'
 ```
 
-The client ID and secret are displayed once in Control Panel → OAuth 2 Administration when the application is created. Retrieve them from there when needed.
+## Call a Client Extension From Browser Code
 
-### Call the CET From Browser Code
+`Liferay.Util.fetch` carries the session cookie, which the CET's own origin will not accept. Use the OAuth2 client: it exchanges the session for a token against the `oAuthApplicationUserAgent` entry and sends it as a Bearer header. The CET receives that token and can use it to call Liferay's Headless APIs **as that user**.
 
-The steps above authenticate Liferay calling **into** a CET, or a CET calling back into Liferay. Browser code calling **out** to a CET is a third case, and `Liferay.Util.fetch` does not cover it — that carries the user's session cookie, which the CET's own origin will not accept. Use `Liferay.OAuth2Client`, which exchanges the session for a token against the `oAuthApplicationUserAgent` entry and attaches it as a Bearer header.
+The name passed in is the OAuth entry's top-level key in `client-extension.yaml`.
 
-The `oAuthApplicationUserAgent` entry must already exist; add it per the steps above. The name passed below is that entry's **top level key** in `client-extension.yaml`, the same value `oAuth2ApplicationExternalReferenceCode` takes.
+There are **two entry points with different signatures**:
 
 ```javascript
-const client = Liferay.OAuth2Client.FromUserAgentApplication(
-	'<workspace-id>-oauth'
-);
+// Global — synchronous
+const client = Liferay.OAuth2Client.FromUserAgentApplication('acme-chat-oauth');
 
-const data = await client.fetch('/o/my-service/v1.0/things');
+// ES module (e.g. at the top of a fragment's index.js) — async, resolves the app profile over HTTP
+import * as OAuth2Client from '@liferay/oauth2-provider-web/client';
+const client = await OAuth2Client.FromUserAgentApplication('acme-chat-oauth');
 ```
 
-Three behaviors differ from `fetch` and each one fails in a way that does not name its cause:
+Missing the `await` on the module form makes the next line call `.fetch()` on a Promise.
 
-- **There are two entry points with different signatures.** The global `Liferay.OAuth2Client.FromUserAgentApplication` shown above is **synchronous**. The identically named export from the `@liferay/oauth2-provider-web` module is **`async`** — it resolves the application profile over HTTP. Miss the `await` on the module form and the next line calls `.fetch()` on a Promise.
+`client.fetch()` differs from `fetch`, and each difference fails without naming its cause:
 
-- **`fetch` returns parsed JSON, not a `Response`.** On success it returns `response.json()` when the content type is JSON, and the `Response` only for everything else. Calling `.json()` on the result throws `TypeError`.
-
-- **A failed call rejects.** There is no `response.ok` to branch on — a non-2xx rejects with the `Response`. Wrap in `try`/`catch`, or the failure surfaces as an unhandled rejection.
+- **It returns parsed JSON, not a `Response`**, when the content type is JSON (the `Response` otherwise). Calling `.json()` on the result throws `TypeError`.
+- **A non-2xx response rejects** with the `Response`. There is no `response.ok` to check; use `try`/`catch`.
+- **It refuses URLs outside the application's registered `homePageURL`**, so the OAuth entry must cover the origin the page is served from.
 
 ```javascript
 try {
-	const data = await client.fetch('/o/my-service/v1.0/things');
+	const data = await client.fetch('https://acme-chat-prd.lfr.cloud/api/ask', {
+		body: JSON.stringify({message: 'Hello'}),
+		headers: {'Content-Type': 'application/json'},
+		method: 'POST'
+	});
 }
 catch (response) {
 	console.error(`Request failed: ${response.status}`);
 }
 ```
 
-The client also refuses any URL outside the application's registered `homePageURL`, so the redirect URIs on the OAuth entry have to include the portal origin the page is served from.
-
 Source: `js/client/OAuth2Client.ts` and `js/client/liferay.ts` in `modules/apps/oauth2-provider/oauth2-provider-web`.
 
-## Success Signal
+## Verify and Troubleshoot
 
-After deployment, confirm the OAuth application is registered:
-
-```bash
-curl \
-	--silent \
-	--url "http://localhost:${PORT}/o/headless-admin-user/v1.0/my-user-account" \
-	--user "test@liferay.com:test" \
-	| jq '{id, name}'
-```
-
-Then check the OAuth application list in Control Panel → OAuth 2 Administration. The application name `<WorkspaceId> OAuth Application` should appear with status Active.
-
-To verify the credentials are wired, check the Gogo shell:
-
-```bash
-telnet localhost 11311
-lb | grep <workspace-id>
-```
-
-Both the OAuth application bundle and the CET bundle should show `ACTIVE`.
-
-## Common Errors and Fixes
+- Control Panel → OAuth 2 Administration lists the application as Active.
+- Gogo shell (`telnet localhost 11311`, then `lb | grep <prefix>`): both the OAuth application bundle and the CET bundle are `ACTIVE`. `diag <id>` explains one that is not.
 
 | Symptom | Check |
 | --- | --- |
-| 401 on API call from CET | OAuth entry deployed and `ACTIVE`; token scope covers the endpoint |
-| 403 on specific resource | Scope too narrow; add the resource's scope string from `rules/oauth-scopes.md` |
-| Application not in Control Panel | Bundle not `ACTIVE`; run `diag <id>` in Gogo shell |
-| ERC not resolved | ERC field in yaml must match the top level key of the OAuth entry, not its `name` field |
+| 401 | The OAuth entry is deployed and `ACTIVE`; the token is valid |
+| 403 | Scope too narrow — add it from `rules/oauth-scopes.md`; then the Service Access Policy (`rules/guest-access.md`) |
+| ERC not resolved | `oAuth2ApplicationExternalReferenceCode` must equal the OAuth entry's top-level key, not its `name` |

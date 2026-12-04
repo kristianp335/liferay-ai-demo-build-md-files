@@ -1,153 +1,68 @@
-Liferay CSS Root Classic Theme Tokens
+# Classic Theme CSS Tokens
 
-Lifray includes core stylebook CSS tokens for the Liferay Classic theme
+These CSS variables are **always defined** on any page using the Classic theme (or a theme based on it). Site administrators set their values through a **Style Book**, so reference them directly (`color: var(--primary);`) and never redefine them in fragment or global CSS.
 
-The tokens are as follows:
+Map your fragment's **color** variables to these tokens so the brand follows the style book. Handle layout, spacing and padding yourself rather than through the tokens.
 
-:root {
-    --btn-outline-primary-border-color: #0F5D95;
-    --brand-color-2: #C5E5FD;
-    --brand-color-1: #0F5D95;
-    --btn-outline-primary-hover-border-color: #0F5D95;
-    --btn-link-color: #0F5D95;
-    --btn-primary-hover-background-color: #0F5D95;
-    --btn-secondary-border-color: #C5E5FD;
-    --btn-link-hover-color: #C5E5FD;
-    --btn-outline-primary-color: #0F5D95;
-    --secondary: #C5E5FD;
-    --btn-primary-background-color: #2e5aac;
-    --btn-outline-primary-hover-color: #0F5D95;
-    --btn-secondary-background-color: #C5E5FD;
-    --btn-secondary-color: #6b6c7e;
-    --primary: #0F5D95;
-    --btn-primary-border-color: #2e5aac;
-}
+```css
+--my-fragment-accent: var(--primary);
+```
 
-:root {
-    --container-max-sm: 540px;
-    --h4-font-size: 1rem;
-    --font-weight-bold: 700;
-    --rounded-pill: 50rem;
-    --display4-weight: 300;
-    --danger: #da1414;
-    --display2-size: 5.5rem;
-    --body-bg: #fff;
-    --display2-weight: 300;
-    --display1-weight: 300;
-    --display3-weight: 300;
-    --box-shadow-sm: 0 .125rem .25rem rgba(0, 0, 0, .075);
-    --font-weight-lighter: lighter;
-    --h3-font-size: 1.1875rem;
-    --btn-outline-primary-hover-border-color: #0b5fff;
-    --transition-collapse: height .35s ease;
-    --blockquote-small-color: #6b6c7e;
-    --gray-200: #f1f2f5;
-    --btn-secondary-hover-background-color: #f7f8f9;
-    --gray-600: #6b6c7e;
-    --secondary: #6b6c7e;
-    --btn-outline-primary-color: #0b5fff;
-    --btn-link-hover-color: #004ad7;
-    --hr-border-color: rgba(0, 0, 0, .1);
-    --hr-border-margin-y: 1rem;
-    --light: #f1f2f5;
-    --btn-outline-primary-hover-color: #0b5fff;
-    --btn-secondary-background-color: #fff;
-    --btn-outline-secondary-hover-border-color: transparent;
-    --display3-size: 4.5rem;
-    --primary: #0b5fff;
-    --container-max-md: 720px;
-    --border-radius-sm: 0.1875rem;
-    --display-line-height: 1.2;
-    --h6-font-size: 0.8125rem;
-    --h2-font-size: 1.375rem;
-    --aspect-ratio-4-to-3: 75%;
-    --spacer-10: 10rem;
-    --font-weight-semi-bold: 600;
-    --font-weight-normal: 400;
-    --dark: #272833;
-    --blockquote-small-font-size: 80%;
-    --h5-font-size: 0.875rem;
-    --blockquote-font-size: 1.25rem;
-    --brand-color-3: #2e5aac;
-    --brand-color-2: #6b6c7e;
-    --brand-color-1: #0b5fff;
-    --transition-fade: opacity .15s linear;
-    --display4-size: 3.5rem;
-    --border-radius-lg: 0.375rem;
-    --btn-primary-hover-color: #fff;
-    --display1-size: 6rem;
-    --brand-color-4: #30313f;
-    --black: #000;
-    --lighter: #f7f8f9;
-    --gray-300: #e7e7ed;
-    --gray-700: #495057;
-    --btn-secondary-border-color: #cdced9;
-    --btn-outline-secondary-hover-color: #272833;
-    --body-color: #1c1c24;
-    --btn-outline-secondary-hover-background-color: rgba(39, 40, 51, 0.03);
-    --btn-primary-color: #fff;
-    --btn-secondary-color: #6b6c7e;
-    --btn-secondary-hover-border-color: #cdced9;
-    --box-shadow-lg: 0 1rem 3rem rgba(0, 0, 0, .175);
-    --container-max-lg: 960px;
-    --btn-outline-primary-border-color: #0b5fff;
-    --aspect-ratio: 100%;
-    --gray-dark: #393a4a;
-    --aspect-ratio-16-to-9: 56.25%;
-    --box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
-    --white: #fff;
-    --warning: #b95000;
-    --info: #2e5aac;
-    --hr-border-width: 1px;
-    --btn-link-color: #0b5fff;
-    --gray-400: #cdced9;
-    --gray-800: #393a4a;
-    --btn-outline-primary-hover-background-color: #f0f5ff;
-    --btn-primary-hover-background-color: #0053f0;
-    --btn-primary-background-color: #0b5fff;
-    --success: #287d3c;
-    --font-size-sm: 0.875rem;
-    --btn-primary-border-color: #0b5fff;
-    --font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
-    --spacer-0: 0;
-    --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
-    --lead-font-size: 1.25rem;
-    --border-radius: 0.25rem;
-    --spacer-9: 9rem;
-    --font-weight-light: 300;
-    --btn-secondary-hover-color: #272833;
-    --spacer-2: 0.5rem;
-    --spacer-1: 0.25rem;
-    --spacer-4: 1.5rem;
-    --spacer-3: 1rem;
-    --spacer-6: 4.5rem;
-    --spacer-5: 3rem;
-    --spacer-8: 7.5rem;
-    --border-radius-circle: 50%;
-    --spacer-7: 6rem;
-    --font-size-lg: 1.125rem;
-    --aspect-ratio-8-to-3: 37.5%;
-    --font-family-sans-serif: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
-    --gray-100: #f7f8f9;
-    --font-weight-bolder: 900;
-    --container-max-xl: 1248px;
-    --btn-outline-secondary-color: #6b6c7e;
-    --gray-500: #a7a9bc;
-    --h1-font-size: 1.625rem;
-    --gray-900: #272833;
-    --text-muted: #a7a9bc;
-    --btn-primary-hover-border-color: transparent;
-    --btn-outline-secondary-border-color: #cdced9;
-    --lead-font-weight: 300;
-    --font-size-base: 0.875rem;
+The values below are the Classic defaults. Style book token names (the JSON keys) differ from these CSS variable names; see `THEME_AND_DESIGN_GUIDE.md` before writing a style book.
 
+## Colors
 
-    Thw tokens are controlled in Liferay through an interface for setting colours and styles for any particular site.
+| Token | Default |
+| --- | --- |
+| `--primary` | `#0b5fff` |
+| `--secondary` | `#6b6c7e` |
+| `--success` | `#287d3c` |
+| `--info` | `#2e5aac` |
+| `--warning` | `#b95000` |
+| `--danger` | `#da1414` |
+| `--light` / `--lighter` | `#f1f2f5` / `#f7f8f9` |
+| `--dark` | `#272833` |
+| `--white` / `--black` | `#fff` / `#000` |
+| `--body-bg` / `--body-color` | `#fff` / `#1c1c24` |
+| `--text-muted` | `#a7a9bc` |
+| `--brand-color-1` … `--brand-color-4` | `#0b5fff`, `#6b6c7e`, `#2e5aac`, `#30313f` |
+| `--gray-100` … `--gray-900` | `#f7f8f9`, `#f1f2f5`, `#e7e7ed`, `#cdced9`, `#a7a9bc`, `#6b6c7e`, `#495057`, `#393a4a`, `#272833` |
+| `--gray-dark` | `#393a4a` |
 
-    You should use these tokens in Global CSS, you develop. Generally we only use the colours, so the user can define those colours in Liferay. Generally in Fragments CSS and Global CSS we do not use the tokens related to layout, margin, spacing and padding etc. It is better you hadle those. You should map your tokens to the Liferay colours tokens.
+## Buttons
 
-## Default Availability and Stylebooks Management
+| Token | Default |
+| --- | --- |
+| `--btn-primary-background-color` / `-border-color` / `-color` | `#0b5fff` / `#0b5fff` / `#fff` |
+| `--btn-primary-hover-background-color` / `-hover-border-color` / `-hover-color` | `#0053f0` / `transparent` / `#fff` |
+| `--btn-secondary-background-color` / `-border-color` / `-color` | `#fff` / `#cdced9` / `#6b6c7e` |
+| `--btn-secondary-hover-background-color` / `-hover-border-color` / `-hover-color` | `#f7f8f9` / `#cdced9` / `#272833` |
+| `--btn-outline-primary-color` / `-border-color` | `#0b5fff` / `#0b5fff` |
+| `--btn-outline-primary-hover-background-color` / `-hover-border-color` / `-hover-color` | `#f0f5ff` / `#0b5fff` / `#0b5fff` |
+| `--btn-outline-secondary-color` / `-border-color` | `#6b6c7e` / `#cdced9` |
+| `--btn-outline-secondary-hover-background-color` / `-hover-border-color` / `-hover-color` | `rgba(39, 40, 51, 0.03)` / `transparent` / `#272833` |
+| `--btn-link-color` / `--btn-link-hover-color` | `#0b5fff` / `#004ad7` |
 
-It is important to understand that these Liferay Classic theme CSS variables (e.g., `--primary`, `--secondary`, `--body-color`, `--gray-100`, etc.) are **always defined by default** within the root styles of any Liferay page when using the Classic theme or a theme based upon it. This availability is managed by a core Liferay feature called **Stylebooks**.
+## Typography
 
-Therefore, you **never need to explicitly define** these variables within your Global CSS or fragment CSS files if they already exist as documented. You can directly reference them (e.g., `color: var(--primary);`). The actual values of these tokens (e.g., `#0b5fff` for `--primary`) are configured and managed by site administrators through the Liferay UI via Stylebooks, allowing for site-wide branding changes without code modifications.
+| Token | Default |
+| --- | --- |
+| `--font-family-base`, `--font-family-sans-serif` | system UI stack (`system-ui, -apple-system, 'Segoe UI', Roboto, …`) |
+| `--font-family-monospace` | `SFMono-Regular, Menlo, Monaco, Consolas, …` |
+| `--font-size-base` / `-sm` / `-lg` | `0.875rem` / `0.875rem` / `1.125rem` |
+| `--h1-font-size` … `--h6-font-size` | `1.625rem`, `1.375rem`, `1.1875rem`, `1rem`, `0.875rem`, `0.8125rem` |
+| `--display1-size` … `--display4-size` (weight `300`) | `6rem`, `5.5rem`, `4.5rem`, `3.5rem` |
+| `--font-weight-lighter` / `-light` / `-normal` / `-semi-bold` / `-bold` / `-bolder` | `lighter` / `300` / `400` / `600` / `700` / `900` |
+| `--lead-font-size` / `--lead-font-weight` | `1.25rem` / `300` |
+| `--blockquote-font-size` | `1.25rem` |
+
+## Layout and Effects
+
+| Token | Default |
+| --- | --- |
+| `--spacer-0` … `--spacer-10` | `0`, `0.25rem`, `0.5rem`, `1rem`, `1.5rem`, `3rem`, `4.5rem`, `6rem`, `7.5rem`, `9rem`, `10rem` |
+| `--container-max-sm` / `-md` / `-lg` / `-xl` | `540px` / `720px` / `960px` / `1248px` |
+| `--border-radius-sm` / (base) / `-lg` / `-circle` / `--rounded-pill` | `0.1875rem` / `0.25rem` / `0.375rem` / `50%` / `50rem` |
+| `--box-shadow-sm` / (base) / `-lg` | `0 .125rem .25rem rgba(0,0,0,.075)` / `0 .5rem 1rem rgba(0,0,0,.15)` / `0 1rem 3rem rgba(0,0,0,.175)` |
+| `--transition-fade` / `--transition-collapse` | `opacity .15s linear` / `height .35s ease` |
+| `--aspect-ratio-16-to-9` / `-4-to-3` / `-8-to-3` | `56.25%` / `75%` / `37.5%` |

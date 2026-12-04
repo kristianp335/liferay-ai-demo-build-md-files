@@ -3,27 +3,20 @@ name: liferay-data-apis
 description: Expert guidance for Liferay Objects, Headless APIs, and Commerce logic. Focuses on data modeling, API interaction, and batch data operations.
 ---
 
-# Liferay Data & APIs Skill
+# Liferay Data & APIs
 
-This skill provides expert procedural knowledge for interacting with Liferay's data layer via Headless APIs and managing Object definitions and Commerce logic.
+Base paths, flags and scopes for every module are in `liferay-shared/rules/headless-apis.md`. Read the reference for the task:
 
-## Core Workflows
+| Task | Read |
+| --- | --- |
+| Create, publish and populate Objects; relationship fields | [OBJECT_DEFINITION_CREATION_AND_POPULATION.md](references/OBJECT_DEFINITION_CREATION_AND_POPULATION.md) |
+| Bulk loading with a `batch` client extension | [BATCH_OBJECT_CLIENT_EXTENSION_GUIDE.md](references/BATCH_OBJECT_CLIENT_EXTENSION_GUIDE.md) |
+| Users, roles, B2B accounts, orders | [LIFERAY_HEADLESS_API_GUIDE.md](references/LIFERAY_HEADLESS_API_GUIDE.md) |
+| Commerce products, options, SKUs, specifications, images | [LIFERAY_COMMERCE_API_GUIDE.md](references/LIFERAY_COMMERCE_API_GUIDE.md) |
+| Roles and permissions | [ROLES_PERMISSIONS_GUIDE.md](references/ROLES_PERMISSIONS_GUIDE.md) (+ `liferay-shared/rules/guest-access.md` for public pages) |
+| Tables, lists and card grids of entries | [MANAGE_DATA_SETS_GUIDE.md](references/MANAGE_DATA_SETS_GUIDE.md) |
+| CMS Spaces, structures, entries, documents | [MANAGE_CMS_GUIDE.md](references/MANAGE_CMS_GUIDE.md) |
+| CMP campaigns and tasks | [MANAGE_CMP_CAMPAIGNS_GUIDE.md](references/MANAGE_CMP_CAMPAIGNS_GUIDE.md) |
+| Objects backed by an external system | [EXTERNAL_DATA_INTEGRATION_GUIDE.md](references/EXTERNAL_DATA_INTEGRATION_GUIDE.md) |
 
-- **Headless API Interaction**: Consume Liferay's REST APIs for content, documents, and custom Objects.
-- **Object Definition & Population**: Programmatically create Object definitions and populate them with data.
-- **Batch Operations**: Use Batch Client Extensions for bulk data initialization and synchronization.
-- **Commerce Logic**: Interact with Liferay Commerce APIs for catalogs, SKUs, and pricing.
-
-## STRICT EXECUTION PROTOCOL (MANDATORY READS)
-
-You MUST NOT rely on pre-existing Liferay knowledge. You MUST use the `read_file` tool to read the following reference documents BEFORE beginning execution or strategy planning:
-
-- **General Liferay Tasks**: Read **[LIFERAY_BEST_PRACTICES.md](../liferay-shared/references/LIFERAY_BEST_PRACTICES.md)** for baseline standards.
-- **Headless APIs**: Read **[LIFERAY_HEADLESS_API_GUIDE.md](references/LIFERAY_HEADLESS_API_GUIDE.md)** for REST endpoint standards and query parameters.
-- **Object Definitions**: Read **[OBJECT_DEFINITION_CREATION_AND_POPULATION.md](references/OBJECT_DEFINITION_CREATION_AND_POPULATION.md)** for mapping and publishing Objects.
-- **Batch Client Extensions**: Read **[BATCH_OBJECT_CLIENT_EXTENSION_GUIDE.md](references/BATCH_OBJECT_CLIENT_EXTENSION_GUIDE.md)** for data import/export patterns.
-- **Commerce APIs**: Read **[LIFERAY_COMMERCE_API_GUIDE.md](references/LIFERAY_COMMERCE_API_GUIDE.md)** and **[COMMERCE_CATALOGS_GUIDE.md](references/COMMERCE_CATALOGS_GUIDE.md)** for product, B2B account, and catalog management.
-- **Permissions**: Read **[ROLES_PERMISSIONS_GUIDE.md](references/ROLES_PERMISSIONS_GUIDE.md)** when assigning user permissions or configuring access control for objects.
-- **External Data**: Read **[EXTERNAL_DATA_INTEGRATION_GUIDE.md](references/EXTERNAL_DATA_INTEGRATION_GUIDE.md)** for backing Objects with external data sources using OEM patterns.
-- **Frontend Data Sets**: Read **[MANAGE_DATA_SETS_GUIDE.md](references/MANAGE_DATA_SETS_GUIDE.md)** for configuring REST collections into UI tables, lists, and cards.
-- **Editorial & CMS**: Read **[MANAGE_CMS_GUIDE.md](references/MANAGE_CMS_GUIDE.md)** for Web Content, Folders, and Basic Documents, and **[MANAGE_CMP_CAMPAIGNS_GUIDE.md](references/MANAGE_CMP_CAMPAIGNS_GUIDE.md)** for Content Marketing Platform campaigns.
+When `liferay-mcp` is connected, confirm endpoints and payloads against the live instance before writing scripts.

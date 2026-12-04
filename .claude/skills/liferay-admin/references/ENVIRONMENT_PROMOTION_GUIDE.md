@@ -1,21 +1,6 @@
----
-
-description: Manage workspace environment configurations (local/dev/uat/prod), promote changes between environments, export object data models, and capture a running site as a reusable site initializer CET. Use when the user asks to promote to UAT, export this site, migrate object data, or set up environment specific properties.
-name: manage-environments
-
----
-
-# Manage Environments
+# Environments and Promotion
 
 Switch portal configurations per deployment target, promote property changes between environments, export data models, and capture a live site as a site initializer.
-
-## When to Invoke
-
-- "Promote to UAT", "add a UAT environment config"
-- "Export the object definitions so we can import them to production"
-- "Capture the current site as a site initializer for version control"
-- "Set up a database connection for dev"
-- Called by `liferay-demo-site-initializer` after runtime iteration when the user wants to commit the site to source control
 
 ## Workspace Environment Model
 
@@ -53,7 +38,7 @@ To switch environments:
 liferay.workspace.environment=uat
 ```
 
-Then run `blade gw initBundle` to merge and push configs (applies to remote/UAT server initialization only — do not use for local dev bundles; see `deploy-and-verify`). Alternatively, set the environment at deploy time:
+Then run `blade gw initBundle` to merge and push configs (applies to remote/UAT server initialization only — never on a local bundle, where it deletes and recreates `bundles/`). Alternatively, set the environment at deploy time:
 
 ```bash
 blade gw deploy -Pliferay.workspace.environment=uat
@@ -111,7 +96,7 @@ curl \
 	--user "test@liferay.com:test"
 ```
 
-Confirm the exact request bodies against the OpenAPI spec (`get-openapi` MCP tool, or fetch `GET /o/object-admin/v1.0/openapi.json` with curl). For source controlled migration, prefer a site-initializer `batch/` file (see `rules/site-initializer-format.md`).
+Confirm the exact request bodies against the OpenAPI spec (via `liferay-mcp`, or `GET /o/object-admin/v1.0/openapi.json`). For source controlled migration, prefer site initializer `object-definitions/` files — one raw DTO per file (`rules/site-initializer-format.md`). A site initializer has **no** `batch/` directory; files placed there are ignored.
 
 ### Export Object Data (Batch)
 
@@ -144,7 +129,7 @@ Ensure JSON field names exactly match the target Object Definition's field names
 
 The `siteInitializer` CET pattern stores the site in source control so any environment can recreate it.
 
-**Step 1 — Scaffold the CET structure** via `scaffold-client-extension` with type `siteInitializer`.
+**Step 1 — Scaffold the CET structure**: a `siteInitializer` project with its OAuth entry (`rules/site-initializer-format.md`).
 
 **Step 2 — Capture pages**: For each live page, call the Headless Admin Site API and write the result to `site-initializer/layouts/<NN-page-name>/page.json` and `page-definition.json`:
 
@@ -159,16 +144,16 @@ curl \
 # Note: there is no /site-pages/{id}/page-definition subresource. The page composition lives in
 # the page's pageSpecifications (fetched via ?nestedFields=pageSpecifications above) and must be
 # reshaped into the initializer's page-definition.json format. Confirm the shape via the OpenAPI
-# spec (get-openapi MCP tool, or GET /o/headless-admin-site/v1.0/openapi.json).
+# spec (via liferay-mcp, or GET /o/headless-admin-site/v1.0/openapi.json).
 ```
 
-**Step 3 — Capture object definitions**: Export definitions and place them under `site-initializer/batch/02-object-definition.batch-engine-data.json` using the batch engine data format (see `rules/site-initializer-format.md`).
+**Step 3 — Capture object definitions**: one raw `ObjectDefinition` per file in `site-initializer/object-definitions/<NN-name>.json` (no `status`; relationships in `object-relationships/`). Not the batch-engine envelope, and not a `batch/` folder — the initializer ignores both.
 
-**Step 4 — Capture fragments**: Copy the deployed fragment source directories into `site-initializer/fragments/group/`.
+**Step 4 — Capture fragments**: Copy the deployed fragment source directories into `site-initializer/fragments/group/<collection-key>/fragments/`.
 
-**Step 5 — Capture picklists**: Export list type definitions to `site-initializer/batch/00-list-type-definition.batch-engine-data.json`.
+**Step 5 — Capture picklists**: one raw `ListTypeDefinition` per file in `site-initializer/list-type-definitions/`.
 
-**Step 6 — Commit and deploy to the target environment** via `deploy-and-verify`.
+**Step 6 — Commit and deploy to the target environment** (`LIFERAY_DEPLOYMENT_GUIDE.md`), then check the handler log lines (`rules/site-initializer-format.md` → "Verifying What the Initializer Actually Did").
 
 ### Promote a Config Change to UAT
 
@@ -178,8 +163,4 @@ curl \
 
 1. Trigger the deployment pipeline (CI/CD), or push to the UAT server and run `blade gw initBundle`.
 
-1. Bounce Tomcat on the UAT server to pick up the new properties.
-
-## Success Signal
-
-TODO / inferred — verify against a running bundle. Confirm (per the steps above) that the merged config reaches `bundles/portal-ext.properties`, the batch export task reaches `"executeStatus": "COMPLETED"`, and an entry fetched again shows the imported fields persisted.
+1. Restart Tomcat on the UAT server to pick up the new properties, and confirm the value in the merged `bundles/portal-ext.properties`.

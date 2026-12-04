@@ -8,8 +8,8 @@ This guide covers the configuration, development, and deployment of server-side 
 
 ### Object Actions (`objectAction`)
 Object Actions allow you to offload custom logic (validations, external API calls, data enrichment) to an external microservice. 
-- **Trigger**: When an event occurs on a Liferay Object (e.g., `OnAfterAdd`, `OnBeforeUpdate`).
-- **Payload**: Liferay POSTs a JSON payload containing the object entry data to your microservice.
+- **Trigger**: `onAfterAdd`, `onAfterUpdate`, `onAfterDelete`, or `standalone` (`rules/object-actions-catalog.md`).
+- **Payload**: Liferay POSTs a JSON payload containing the object entry data, with a Bearer token, to your microservice.
 
 ### Workflow Actions (`workflowAction`)
 Workflow Actions integrate external logic into Liferay's workflow engine. 
@@ -148,7 +148,7 @@ For demo purposes, Node.js (with Express) is the standard and preferred framewor
 
 ### Handling LXC Secrets (OAuth Credentials)
 
-When you define an `oAuthApplicationHeadlessServer` in `client-extension.yaml`, Liferay Cloud automatically creates the OAuth application and injects its credentials into your microservice container. 
+An action handler normally just uses the Bearer token Liferay sends with each call (`oAuthApplicationUserAgent`, as in the YAML above). Only when the service must call Liferay **on its own** (no incoming request) does it need its own credentials: then also define an `oAuthApplicationHeadlessServer`, and Liferay Cloud creates that application and injects its credentials into the container.
 
 **CRITICAL:** Liferay Cloud does *not* inject these credentials as a single JSON file. It mounts a directory (typically `/etc/liferay/lxc/ext-init-metadata`) containing multiple plaintext files. Your application must explicitly parse the directory and read the `.client.id` and `.client.secret` files.
 
@@ -182,7 +182,7 @@ function getOAuthCredentials() {
 
 When Liferay triggers an Object Action Client Extension, it securely POSTs a JSON payload.
 
-**CRITICAL Payload Structure (Liferay 7.4+):** The custom fields and relationship IDs are *not* located at the root of the `objectEntry` object. They are nested inside `objectEntry.values`.
+**CRITICAL Payload Structure (Liferay 7.4+):** The custom fields and relationship IDs are *not* located at the root of the `objectEntry` object. They are nested inside `objectEntry.values` (read `req.body.objectEntry.values.<fieldName>`).
 
 ```javascript
 const express = require('express');

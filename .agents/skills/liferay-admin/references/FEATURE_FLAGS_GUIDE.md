@@ -1,20 +1,8 @@
----
-
-description: Audit, prompt, and enable Liferay feature flags required by a given workflow. Use when a skill needs a flag set (LPD-63311 for MCP, LPD-35443 for Site API, LPD-17564 for object collaborators, etc.), when the user asks to enable a flag, when an API returns 404, or when a Headless endpoint silently returns 400 UnsupportedOperationException.
-name: feature-flags
-
----
-
 # Feature Flags
 
-Detect the current state of feature flags, report gaps against required sets, and prompt before writing. Many flag gated Headless endpoints fail silently — `400 UnsupportedOperationException` with no log output — when the required flag is off. Always check proactively.
+Detect the current state of feature flags, report gaps against the required set, and ask before writing. Flag keys and defaults: `rules/feature-flags-catalog.md`.
 
-## When to Invoke
-
-- A skill declares one or more required flags (the caller passes the list).
-- The user says "check feature flags", "enable LPD-XXXXX", or "what flags do I need for this".
-- An HTTP 404 on a Headless endpoint suggests the flag is off.
-- An HTTP 400 returns `UnsupportedOperationException` with no useful log output — almost always a flag gated endpoint with the flag disabled.
+Check flags proactively: a flag gated Headless endpoint that is switched off returns **404**, or a **400 `UnsupportedOperationException` with no log output**.
 
 ## Workflow
 
@@ -46,7 +34,7 @@ Persist changes per the environment — see "Enabling a Flag" below. Then bounce
 
 ### Verify
 
-Reread the state and confirm every required flag is in the desired state. Report success or remaining gaps to the caller skill.
+Reread the state and confirm every required flag is in the desired state, and that the endpoint that prompted the check no longer returns 404 or 400 `UnsupportedOperationException`.
 
 ## Enabling a Flag
 
@@ -90,20 +78,6 @@ LIFERAY_FEATURE_PERIOD_FLAG_PERIOD_LPD_MINUS_35443=true
 
 **Best practice**: rather than hand encoding, look up the exact `Env:` variable name shown beneath each property in the Liferay Learn *Portal Properties* reference, and cross check against existing entries in `liferay.env` if present.
 
-## Critical Flags (Quick Reference)
-
-For the full table see `rules/feature-flags-catalog.md`.
-
-| Flag | Default | Unlocks |
-| --- | --- | --- |
-| `LPD-63311` | off | MCP server (current path `/o/mcp`; `/o/mcp/sse` only on 2025.Q4) |
-| `LPD-35443` | off | Headless Admin Site public layout API |
-| `LPD-39244` | off | Headless Admin Fragment / composition API |
-| `LPD-17564` | off | Object collaborators API |
-| `LPD-52006` | off | Object entry folders |
-| `LPD-32867` | off | Content provider for dynamic content sets (headless-delivery) |
-| `LPD-74328` | off | Page element / page-specification creation and update |
-
 ## Diagnosing an Unknown Flag Gate
 
 If a `headless-admin-site` (or other Headless) operation returns `400 UnsupportedOperationException` and the logs are silent, a missing feature flag is the most likely cause. The Java pattern is:
@@ -115,15 +89,6 @@ if (!FeatureFlagManagerUtil.isEnabled(companyId, "LPD-XXXXX")) {
 ```
 
 JAX-RS converts the bare `UnsupportedOperationException()` to a 400 with no useful response body. Ask the user to identify the relevant flag — it is embedded in the `*ResourceImpl.class` of the implementation jar, but requires decompiling to find. Alternatively, grep the Liferay Portal source on GitHub for `LPD-` references in the relevant Resource Impl file.
-
-## See Also
-
-- `skills/workspace-init/SKILL.md` — broader workspace context (Tomcat vs Docker prebuilt vs custom).
-- `skills/deploy-and-verify/SKILL.md` — destructive copy warning for the `portal-ext.properties` sync step.
-
-## Success Signal
-
-TODO / inferred — verify against a running bundle. The `### Verify` step above (reread state; the endpoint that prompted the check no longer returns `404` or `400 UnsupportedOperationException`) is the observable completion check; confirm on a live bundle.
 
 ## References
 

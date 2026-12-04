@@ -1,35 +1,24 @@
----
-
-description: Plan and track content production work in Liferay's separately licensed CMP (Content Marketing Platform) product — Projects (campaigns) and Tasks, with assignees, due dates, and state. Use when the user asks for a campaign, a content refresh project, or task tracking around CMS content. The content itself, and permissions, belong to other skills.
-name: manage-cmp-campaigns
-
----
-
-# Manage CMP Campaigns
+# CMP Campaigns (Content Marketing Platform)
 
 CMP is a separately licensed Liferay product for planning editorial work on top of CMS. A **Project** (`CMPProject`) is a campaign; a **Task** (`CMPTask`) is one unit of work inside it, optionally assigned to a user, with a due date and a state.
 
 Everything below was verified live on 2026.q3.2 (2026-09-08) over REST, and cross-checked with the reporting endpoints. The Control Panel UI path was not captured.
 
-## When to Invoke
-
-- "Create a campaign", "plan the content refresh", "track who writes what by when"
-- "Assign a task to …", "move this task to In Progress"
-- Before building any custom object to track editorial work — check whether CMP already covers it
+Before building a custom object to track editorial work, check whether CMP already covers it.
 
 ## Modeling Decision
 
 | Need | Use |
 | --- | --- |
-| Plan who produces or refreshes which piece of content, by when | CMP Project + Tasks (this skill) |
-| The content itself (structures, entries, Spaces) | `manage-cms` |
-| A transactional record unrelated to content production | A plain object (`manage-objects`) |
+| Plan who produces or refreshes which piece of content, by when | CMP Project + Tasks (this guide) |
+| The content itself (structures, entries, Spaces) | `MANAGE_CMS_GUIDE.md` |
+| A transactional record unrelated to content production | A plain object (`OBJECT_DEFINITION_CREATION_AND_POPULATION.md`) |
 
 A Task can name work that does not exist yet (a white paper still to be written). Attaching a real content item goes through `CMPTaskLink` / `CMPProjectLink`, whose write shape is **unverified** — discover it live before relying on it (see "Unverified" below).
 
 ## Prerequisites — a License, Not a Feature Flag
 
-CMP is gated by a **DXP module license**, not a `feature.flag.*`. Do not route it to `feature-flags`. Without a valid license, the day's log shows, for every CMP bundle:
+CMP is gated by a **DXP module license**, not a `feature.flag.*`. Without a valid license, the day's log shows, for every CMP bundle:
 
 ```text
 ERROR [...][AppResolverHook:115] Unable to resolve com.liferay.headless.cmp.impl: This application does not have a valid license

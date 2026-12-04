@@ -1,10 +1,10 @@
 # Headless APIs
 
-> **Before authoring:** Load `mcp-server` first when MCP is available; prefer it over raw curl for content, page, and object work.
+> When the `liferay-mcp` server is available, prefer it over raw curl (see `liferay-mcp/SKILL.md`).
 
 Key Liferay REST modules, their base URIs, primary resources, and OAuth scopes. All paths resolve relative to `http://localhost:${PORT}`. Use Basic auth (`test@liferay.com:test`) for the curl examples on this page and in the skills. The OAuth scope strings noted per module are for `oAuthApplicationHeadlessServer` blocks when scaffolding microservice CETs — see `rules/oauth-scopes.md` for the full scaffolding reference.
 
-The tables below list the common endpoints per module — they are not exhaustive. To confirm an exact path or find an endpoint not listed here, use the `get-openapi` MCP tool (see `skills/mcp-server/SKILL.md`), or fetch `GET /o/<module>/v1.0/openapi.json` directly. Base URIs, feature flag gates, and OAuth scopes are *not* discoverable from the specs — rely on this card for those. The per module `Required flag` notes below map each module to its gating flag; see `rules/feature-flags-catalog.md` for each flag's default and status.
+The tables below list the common endpoints per module — they are not exhaustive. To confirm an exact path or find an endpoint not listed here, inspect the module's tool set through `liferay-mcp`, or fetch `GET /o/<module>/v1.0/openapi.json` directly. Base URIs, feature flag gates, and OAuth scopes are *not* discoverable from the specs — rely on this card for those. The per module `Required flag` notes below map each module to its gating flag; see `rules/feature-flags-catalog.md` for each flag's default and status.
 
 ## headless-admin-site
 
@@ -92,7 +92,7 @@ Fragment code is in `fragmentVersions[]` (`html`, `css`, `js`, `configuration`, 
 
 **OAuth scope:** `Liferay.Headless.Admin.Fragment.everything` — verify against the running instance before relying on it in a CET.
 
-> **Editing a fragment here does not change any page that already places it** — Liferay copies fragment code into each page's fragment instance. Reprovision to apply fragment changes. See `skills/scaffold-fragment/SKILL.md` → "The Live Fragment API", and note that one fragment declaring `"type": "section"` makes the whole set's listing return `400`.
+> **Editing a fragment here does not change any page that already places it** — Liferay copies fragment code into each page's fragment instance. Reprovision to apply fragment changes. Note also that one fragment declaring `"type": "section"` makes the whole set's listing return `400`.
 
 ## headless-admin-list-type
 
@@ -148,18 +148,14 @@ Fragment code is in `fragmentVersions[]` (`html`, `css`, `js`, `configuration`, 
 
 ## Error Codes
 
-| HTTP Status | Meaning |
-| --- | --- |
-| 400 | Validation error; read the `title` field in the problem detail response |
-| 401 | Not authenticated; check credentials or OAuth token |
-| 403 | Authenticated but forbidden; scope too narrow or permissions missing |
-| 404 | Resource not found or feature flag off; check flag state |
-| 409 | Conflict; typically duplicate name or ERC |
-| 500 | Server error; check `bundles/logs/liferay.<date>.log` |
+- **400**: read the `title` field of the problem detail response.
+- **404**: may mean the gating feature flag is off, not that the path is wrong.
+- **409**: usually a duplicate name or ERC.
+- **500**: check `bundles/logs/liferay.<date>.log`.
 
 ## References
 
 - `rules/oauth-scopes.md` — full scope string reference for these modules.
 - `rules/feature-flags-catalog.md` — defaults for the flags gating these APIs.
-- `skills/mcp-server/SKILL.md` — the `get-openapi` tool for confirming exact paths.
+- `liferay-mcp/SKILL.md` — confirming exact paths against the running instance.
 - Headless APIs: `https://learn.liferay.com/w/dxp/integration/headless-apis`

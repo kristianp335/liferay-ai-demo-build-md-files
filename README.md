@@ -200,13 +200,14 @@ claude
 
 ### Keeping both setups in sync
 
-The two skill folders are separate copies. When you change a skill or guide, make the same change in both `.gemini/skills/` and `.claude/skills/`, and in both `WHO_YOU_ARE.md` and `.claude/CLAUDE.md`. They should only differ in:
-- **Tool names:** `read_file` ↔ `Read`, `mcp_liferay-mcp_…` ↔ `mcp__liferay-mcp__…`, `web_fetch` ↔ `WebFetch`.
-- **Paths:** `.gemini/` ↔ `.claude/`.
-- **The Figma README:** `gemini "…"` ↔ `claude "…"` commands.
-- **The Commerce guide:** Gemini calls `gemini-2.5-flash` for product copy, while Claude writes the copy itself.
+`.claude/` is the source of truth. Edit only `.claude/skills/`, `.claude/ef-header/` and `.claude/CLAUDE.md`, then rebuild the Gemini and Antigravity copies:
 
-To compare them, run `diff -rq .gemini/skills .claude/skills`.
+```bash
+python sync-skills.py          # rewrites .gemini/skills, .agents/skills, WHO_YOU_ARE.md and AGENTS.md
+python sync-skills.py --check  # reports drift without changing anything
+```
+
+The script swaps the `.claude/` paths and the `WebFetch` tool name for each tool. It leaves alone the per-tool files: the Figma skill's `README.md`, `.gemini/settings.json` and `.agents/plugins/`.
 
 ---
 
@@ -225,7 +226,7 @@ Shirley uses the [generate-images](./.gemini/skills/generate-images/SKILL.md) sk
 
 Shirley follows a **Strict Execution Protocol**. When you ask her to build something, she will:
 1.  **Research**: Activate the relevant domain skill (e.g., `liferay-ui-fragments`).
-2.  **Strategy**: Read the `.md` reference files to ensure the latest Liferay standards are met.
+2.  **Strategy**: Read the skill's `SKILL.md` and the reference files it points to for the task, plus the shared rule cards, so the latest Liferay standards are met.
 3.  **Execution**: Write surgical, idiomatic code.
 4.  **Validation**: Verify the implementation against Liferay's best practices.
 

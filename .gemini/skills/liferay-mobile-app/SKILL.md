@@ -3,16 +3,9 @@ name: liferay-mobile-app
 description: Guidance for developing and deploying a React Native / Expo mobile application integrated with Liferay DXP. Use when working on mobile app codebases, running the Expo development server, configuring OAuth2 authentication, or interacting with Liferay Headless, Custom Object, and Document REST APIs.
 ---
 
-# Liferay Mobile App Skill
+# Liferay Mobile App (React Native / Expo)
 
-This skill provides expert procedural knowledge for developing, integrating, and deploying React Native mobile applications built on the **Expo SDK** platform and integrated with Liferay DXP.
-
-## Core Workflows
-
-- **Local Development**: Setting up the developer environment, starting the Expo bundler, and debugging.
-- **Authentication**: Implementing and managing OAuth2 Resource Owner Password Credentials Grant with Liferay DXP.
-- **Liferay Custom Object REST API Integration**: Querying, creation, and synchronization of dynamic Liferay custom objects.
-- **Liferay Document Storage Integration**: Multipart uploads of image/media files into Liferay Document Library folders.
+Covers the Expo dev loop, OAuth2 password-grant login, Object REST calls and Document Library uploads. Object endpoints and relationship fields: `liferay-data-apis/references/OBJECT_DEFINITION_CREATION_AND_POPULATION.md`.
 
 ---
 
@@ -156,7 +149,7 @@ const res = await fetchWithAuth('/o/c/<MESSAGE_OBJECT_URL>', token, {
     senderId: currentUserEmail,
     recipientGroupId: String(groupId),
     messageBody: textContent,
-    timestamp: new Date().toISOString() + "Z"
+    timestamp: new Date().toISOString() // already ends in "Z"
   })
 });
 ```

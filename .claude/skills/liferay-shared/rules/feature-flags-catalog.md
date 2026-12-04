@@ -1,42 +1,38 @@
 # Feature Flags Catalog
 
-> **Before authoring:** Load `feature-flags` before enabling anything here — it owns the per environment mechanism and the restart.
+> **Procedure:** `liferay-admin/references/FEATURE_FLAGS_GUIDE.md` owns the per environment mechanism and the restart.
 
-Liferay feature flags that gate APIs and behavior the skills depend on. The full registry lives in `portal-impl/src/portal.properties` of the portal source. This file is the working set the skills reach for.
+Liferay feature flags that gate APIs and behavior the skills depend on. The full registry lives in `portal-impl/src/portal.properties` of the portal source; this is the working set.
 
-Defaults change between quarterly releases. Reverify against the running portal at Control Panel → Instance Settings → Feature Flags. The `feature-flags` skill is the canonical source of truth at runtime.
+Defaults change between quarterly releases. Reverify against the running portal at Control Panel → Instance Settings → Feature Flags.
 
 ## Critical Flags for Site, Object, and MCP Workflows
 
-| Key | Default | Status | Unlocks | Used By | Dependent On |
+| Key | Default | Status | Unlocks | Needed For | Dependent On |
 | --- | --- | --- | --- | --- | --- |
-| `LPD-63311` | off | beta | MCP server at `/o/mcp/sse`; `call-http-endpoint` tool | `liferay-demo-site-initializer`, `manage-objects` (when MCP first) | none |
-| `LPD-35443` | off | beta | Headless Admin Site public layout REST API | `liferay-demo-site-initializer`, `manage-pages` | none |
-| `LPD-38869` | on | deprecation | Private layout REST access | `manage-pages` (private pages) | none |
-| `LPD-39244` | off | beta | Headless Admin Fragment / page composition REST API | `manage-pages`, `scaffold-fragment` | none |
-| `LPD-74328` | off | beta | Page element / page-specification creation and update (headless-admin-site) | `manage-pages`, `liferay-demo-site-initializer` | `LPD-35443` |
-| `LPD-17564` | off | release | Object collaborators API (per entry permissions) | `manage-objects`, `manage-roles-permissions` | none |
-| `LPD-52006` | off | beta | Object entry folders (nested folder structure) | `manage-objects` | `LPD-17564` |
+| `LPD-63311` | off | beta | MCP server (`/o/mcp` on 2026.Q1+, `/o/mcp/sse` on 2025.Q4) | `liferay-mcp`, site initializer builds | none |
+| `LPD-62272` | off | release | AI Hub connection (Cell), `<ai-hub-agent>` Kaleo node (DXP 2026.Q3+) | `liferay-ai-hub` | none |
+| `LPD-35443` | off | beta | Headless Admin Site public layout REST API | page APIs, site initializer builds | none |
+| `LPD-38869` | on | deprecation | Private layout REST access | page APIs (private pages) | none |
+| `LPD-39244` | off | beta | Headless Admin Fragment / page composition REST API | page and fragment APIs | none |
+| `LPD-74328` | off | beta | Page element / page-specification creation and update (headless-admin-site) | page APIs, site initializer builds | `LPD-35443` |
+| `LPD-17564` | off | release | Object collaborators API (per entry permissions) | object permissions | none |
+| `LPD-52006` | off | beta | Object entry folders (nested folder structure) | objects | `LPD-17564` |
+| `LPS-164563` | off | — | Data Set admin API (`/o/data-set-admin/...`); note the `LPS` prefix | Data Sets | none |
 | `LPD-32867` | off | beta | Content provider integration for dynamic content sets (headless-delivery) | (informational) | none |
 | `LPD-36010` | on | deprecation | Legacy object behavior toggle | (informational) | none |
 
-## How to Read This Table
-
-- **Default**: the value when no override is set in `portal-ext.properties`. `off` means the flag must be enabled before its features work.
-- **Status**: `beta` means experimental and may move; `release` means stable behind the flag for a transition period; `deprecation` means the previous default behavior is being phased out.
-- **Unlocks**: the user visible capability the flag controls.
-- **Used By**: the skills that probe this flag.
-- **Dependent On**: prerequisite flags that must be enabled in tandem.
+**Status:** `beta` = experimental and may move; `release` = stable behind the flag for a transition period; `deprecation` = the previous default behavior is being phased out.
 
 ## Enabling a Flag
 
-The `feature-flags` skill writes one line per flag to the active environment's `portal-ext.properties`:
+Write one line per flag to the active environment's `portal-ext.properties`:
 
 ```properties
 feature.flag.LPD-XXXXX=true
 ```
 
-A Tomcat bounce is required for most flags to take effect. The skill handles the bounce.
+A Tomcat restart is required for most flags to take effect.
 
 ## Verifying State
 

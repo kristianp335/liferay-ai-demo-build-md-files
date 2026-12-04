@@ -1,25 +1,17 @@
----
-name: glowroot-performance
-description: Diagnose Liferay performance, JVM, and database-side issues with Glowroot APM through its MCP server — slow pages, slow traces, errors, N+1 SQL, connection-pool saturation, cache misses, thread contention, background tasks, FreeMarker rendering. Use when the user asks why something is slow, wants a performance or DB investigation, asks to read Glowroot data, profile a transaction, add a Glowroot gauge or instrumentation, or validate a fix with measurements.
----
-
 # Glowroot Performance Investigation
+
+For slow pages, slow traces, N+1 SQL, connection pool saturation, cache misses, thread contention and background tasks on the Liferay JVM.
 
 Measure, then conclude. Every claim in a finding must cite a Glowroot number
 (trace id, transaction name, count, duration, sample count and %, gauge
 value) — never a guess from code reading alone. Code reading forms a
 hypothesis; Glowroot confirms or kills it.
 
-Reference cards (load only what the step needs):
-
-- `references/mcp-tools.md` — the 36 MCP tools by purpose, argument
-  conventions, known defects and their workarounds, backend API fallback.
-- `references/gauges-and-instrumentation.md` — **Liferay gauge presets**
-  (ready `create_gauge` calls), instrumentation recipes, the cleanup ledger.
-- `references/liferay-performance-patterns.md` — what "normal" looks like in
-  Liferay and how each symptom maps to a root cause.
-- `scripts/profile_hotspots.py` — re-summarize a `raw: true` profile when the
-  server-side summary is not readable (known defect, see mcp-tools.md).
+> The companion cards this workflow was written with (`mcp-tools.md`,
+> `gauges-and-instrumentation.md`, `liferay-performance-patterns.md`,
+> `profile_hotspots.py`) are **not bundled in this repo**. Where a step
+> mentions them, list the tools with the MCP server's own tool listing,
+> discover MBeans with `search_mbeans`, and keep the session ledger yourself.
 
 ## 0. Connect (once per session)
 
@@ -45,6 +37,8 @@ in `<glowroot dir>/admin.json`).
    listed in `references/mcp-tools.md` is missing or behaves differently,
    check `serverInfo.version` from `initialize` against that release before
    assuming a defect.
+6. Keep a **session ledger**: every gauge and instrumentation you create, with
+   the `version` the server returns, so you can remove them at the end.
 
 ## 1. Frame the question
 

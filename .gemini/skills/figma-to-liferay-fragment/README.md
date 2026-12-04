@@ -20,7 +20,7 @@ When converting complex UI designs to code, relying on either raw code or visual
 To enable Hybrid Mode, you need a Figma Personal Access Token:
 
 1. Log in to [Figma](https://www.figma.com) in your browser.
-2. Click in the **Main Manu** logo, then **Help and Account** and then select **Accunt Settings**.
+2. Click in the **Main Menu** logo, then **Help and Account** and then select **Account Settings**.
 3. Select **Security** tab and then scroll down to **Personal access tokens** and click **Generate new token**.
 4. Name it (e.g., `Gemini CLI Presales`), set **Read-only** access to *File content*, and choose an expiration date.
 5. Click **Generate token** and copy the token immediately.
@@ -91,26 +91,24 @@ gemini "Generate a single Liferay DXP fragment from this Figma component URL usi
 
 ## Step 6: Output Structure & Liferay Import
 
-The skill outputs standard Liferay DXP fragment directories into `./src/liferay-fragments/`:
+The skill writes a standard Liferay fragment collection:
 
-src/
-└── liferay-fragments/
-    ├── collection.json
-    ├── hero-banner/
-    │   ├── fragment.json
-    │   ├── index.html       <-- Includes <lfr-editable> tags
-    │   ├── styles.css       <-- Scoped CSS using Clay/Bootstrap 4
-    │   └── configuration.json
-    └── feature-grid/
-        ├── fragment.json
-        ├── index.html
-        ├── styles.css
-        └── configuration.json
+<collection-name>/
+├── collection.json
+├── fragments/
+│   ├── hero-banner/
+│   │   ├── fragment.json
+│   │   ├── index.html       <-- Uses data-lfr-editable-* attributes
+│   │   ├── index.css        <-- Scoped CSS using Clay/Bootstrap 4 and theme tokens
+│   │   └── configuration.json
+│   └── feature-grid/
+│       └── ...
+└── resources/
 
 ### Importing to Liferay DXP:
-1. Compress the `liferay-fragments` folder into a `.zip` file (or build it via Liferay Workspace CLI).
-2. Go to your Liferay DXP instance: **Site Administration → Design → Fragments**.
-3. Click **Dots Menu** (top right) → **Import** and upload your `.zip` file.
+1. Package the collection as described in `liferay-ui-fragments/references/LIFERAY_FRAGMENT_DEVELOPMENT_GUIDE.md` ("Packaging the Collection"). Do not use your OS's zip tool: Liferay silently rejects those archives.
+2. In Liferay: **Site Builder → Page Fragments** (Site Administration → Design → Fragments on some versions).
+3. Use the **Actions menu** (top right) → **Import** and upload the `.zip`.
 
 ---
 

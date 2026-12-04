@@ -1,6 +1,6 @@
 # OAuth Scopes (CET Scaffolding Reference)
 
-> **Before authoring:** Load `setup-oauth` when a CET needs a companion OAuth entry, or `scaffold-client-extension` when generating the whole project.
+> **Procedure:** `liferay-cx-frontend/references/SETUP_OAUTH_GUIDE.md`.
 
 This card lists the `Liferay.*` scope strings used in OAuth companion entries in `client-extension.yaml`. Two OAuth CET types carry scopes, and which to use depends on the direction of the call:
 
@@ -21,10 +21,10 @@ Each scope grants access to all operations in the module. There are no per endpo
 Liferay's object work spans two distinct REST modules with distinct scopes:
 
 - `Liferay.Object.Admin.REST.everything` — **admin surface**. Object **definition** CRUD: create/update/publish definitions, fields, relationships, validations, actions. Endpoints under `/o/object-admin/v1.0/`.
-- `Liferay.Headless.Object.everything` — **entry surface generic**. Provides broad access to the generic Object endpoints. 
-- `c_objectname.everything` — **entry surface specific**. To read, write, or manage *entries* within a specific Custom Object via its dedicated `/o/c/objectnames` endpoint, you MUST explicitly request the generated REST scope for that object (e.g. `c_contactprofile.everything`, `c_advocacyactivity.everything`). The generic Headless.Object scope is not always sufficient.
+- `Liferay.Headless.Object.everything` — **entry surface, generic**. Broad access to the generic Object endpoints.
+- `c_<objectname>.everything` — **entry surface, per object**. The generated scope for one custom object's `/o/c/<plural>` endpoint (e.g. `c_contactprofile.everything`). The generic scope above is not always sufficient for these.
 
-A microservice CET that only reads/writes object entries (most `objectAction`, `objectValidationRule`, `objectEntryManager` cases) needs the explicit `c_objectname.everything` scopes for the objects it touches. A site initializer that also defines new objects needs the Admin scope as well.
+A CET that reads or writes entries of specific objects (most `objectAction`, `objectValidationRule`, `objectEntryManager` cases) should request `Liferay.Headless.Object.everything` **plus** the `c_<objectname>.everything` scope of every object it touches; the minimums in the table below assume that. A site initializer that also defines new objects needs the Admin scope as well.
 
 ## Scope Table
 
@@ -87,14 +87,14 @@ If an API call returns 403 (Forbidden), the token's scopes do not cover the endp
 
 1. Check the exact endpoint against the module table above.
 
-1. Add the missing scope to the `oAuthApplicationHeadlessServer` entry in `client-extension.yaml`.
+1. Add the missing scope to the OAuth entry (`oAuthApplicationHeadlessServer` or `oAuthApplicationUserAgent`) in `client-extension.yaml`.
 
-1. Redeploy via `deploy-and-verify`.
+1. Redeploy the client extension.
 
 A 401 (Unauthorized) means the token itself is not valid — check the OAuth application registration and credentials, not the scopes.
 
 ## References
 
 - OAuth 2 application management: Control Panel → OAuth 2 Administration
-- `setup-oauth` skill: companion OAuth application generation
+- `liferay-cx-frontend/references/SETUP_OAUTH_GUIDE.md`: companion OAuth application setup
 - CET type requirements: `rules/client-extension-types.md`

@@ -1,24 +1,10 @@
----
+# Analytics (LDP) and the Analytics SDK
 
-description: Connect DXP to Liferay Analytics Cloud / Liferay Data Platform (LDP) and track custom events from fragments and client extensions with the Analytics SDK — `Analytics.track`, real-time segments, and checking that an event reaches LDP. Use when the user asks to connect DXP to Analytics Cloud or LDP, track a custom event from a fragment or a client extension, read the visitor's real-time segments, verify that an event arrives in LDP, or build an Event Analysis. Deciding when an event should fire belongs to other skills.
-name: manage-analytics
-
----
-
-# Manage Analytics
-
-Liferay Analytics Cloud, now Liferay Data Platform (LDP), receives events from the Analytics SDK that DXP loads on the pages of every site it tracks. This skill covers the DXP side: connecting the instance, calling the SDK safely from browser code, and proving that an event arrived.
+Liferay Analytics Cloud, now Liferay Data Platform (LDP), receives events from the Analytics SDK that DXP loads on the pages of every site it tracks. This guide covers the DXP side: connecting the instance, calling the SDK safely from fragment or client extension code, real-time segments, and proving that an event arrived.
 
 The SDK behavior below was verified live on 2026.q3.2 (2026-09-17). The connection procedure is the GUI path on 2026.q3.2.
 
-## When to Invoke
-
-- "Connect DXP to Analytics Cloud / LDP", "track this site"
-- "Track a custom event" from a fragment or a client extension
-- "Show content by the visitor's real-time segment"
-- "Is my event arriving?", "build an Event Analysis"
-
-This skill says **how** to track. When to fire belongs elsewhere: whether a Form Container was really submitted is `manage-form-containers` (the `innerText` watcher), and which SSE event ends a chatbot turn is `manage-ai-hub`.
+This guide says **how** to track. When to fire is elsewhere: whether a Form Container was really submitted is `liferay-ui-fragments/references/MANAGE_FORM_CONTAINERS_GUIDE.md` (the `innerText` watcher), and which SSE event ends a chatbot turn is `liferay-ai-hub/references/LIFERAY_AI_HUB_GUIDE.md`.
 
 ## Prerequisites — Connect the Instance
 
@@ -78,7 +64,7 @@ function trackSafely(eventName, properties) {
 }
 ```
 
-**Read property values from the DOM with `textContent`, not `innerText`.** `innerText` applies CSS, so a mapped editable styled `text-transform: uppercase` sends `NOVACORP` instead of the stored `Novacorp`, and the LDP breakdown no longer matches the data (verified on 2026.q3.2). Better still, publish raw values as data attributes from FreeMarker (`INFO_ITEM.externalReferenceCode`, `objectEntryId`). The success watcher's `document.body.innerText` (`manage-form-containers`) is the opposite case: there `textContent` would match the script's own source.
+**Read property values from the DOM with `textContent`, not `innerText`.** `innerText` applies CSS, so a mapped editable styled `text-transform: uppercase` sends `NOVACORP` instead of the stored `Novacorp`, and the LDP breakdown no longer matches the data (verified on 2026.q3.2). Better still, publish raw values as data attributes from FreeMarker (`INFO_ITEM.externalReferenceCode`, `objectEntryId`). The Form Container success watcher's `document.body.innerText` is the opposite case: there `textContent` would match the script's own source.
 
 **A redirect right after `track` does not lose the event. Add no delay.** `track` writes the event, already timestamped, to `localStorage` (`ac_message_queue`) synchronously. `QueueFlushService` sends the queue about every 2 s and removes a message only after a `200`. There is no `sendBeacon` and no `keepalive`, so a navigation aborts a send in progress, but the message stays queued and leaves from the next page on the same domain.
 
@@ -120,7 +106,4 @@ Verified on 2026.q3.2 (2026-10-05). This proves the event left the browser and w
 
 ## References
 
-- `skills/manage-form-containers/SKILL.md` — when a form submission has really happened.
-- `skills/manage-ai-hub/SKILL.md` — which chatbot stream events end a turn.
-- `skills/scaffold-fragment/SKILL.md` and `skills/scaffold-client-extension/SKILL.md` — where the tracking code lives.
-- Tracking events: learn.liferay.com → Analytics Cloud → Touchpoints → Tracking Events (search `site:learn.liferay.com analytics tracking events`).
+- Tracking events: learn.liferay.com → Analytics Cloud → Touchpoints → Tracking Events.

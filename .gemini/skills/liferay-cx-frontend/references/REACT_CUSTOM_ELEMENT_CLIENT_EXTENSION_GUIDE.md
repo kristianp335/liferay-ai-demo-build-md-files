@@ -40,6 +40,7 @@ Use `react-scripts` for a reliable build process that Liferay Workspace can easi
 Key requirements:
 - **Assemble**: Must pull from `build/static` (CRA default) and place `into: static`.
 - **URLs**: Use glob patterns (`main.*.js`) because CRA appends hashes to filenames.
+- **OAuth scopes**: pick them from `rules/oauth-scopes.md`; calling the CET from the element uses the OAuth2 client (`SETUP_OAUTH_GUIDE.md`).
 - **Home Page URL**: Must include the protocol (e.g., `http://localhost:8080`) to avoid `NullPointerException` in Liferay's interpolation plugin.
 
 ```yaml
@@ -57,7 +58,7 @@ my-react-form:
     portletCategoryName: category.client-extensions
     urls:
         - js/main.*.js
-    cssUrls:
+    cssURLs:
         - css/main.*.css
     useESM: true
 
@@ -66,7 +67,7 @@ my-oauth-user:
     type: oAuthApplicationUserAgent
     homePageURL: http://localhost:8080
     scopes:
-        - Liferay.Object.REST.everything
+        - <scopes the element calls, from rules/oauth-scopes.md>
 ```
 
 ### `public/index.html`
@@ -122,7 +123,8 @@ if (!customElements.get(ELEMENT_ID)) {
 ```
 
 ## 4. Key Troubleshooting Lessons
-1. **404 Errors**: Usually caused by mismatched `assemble` paths or missing `static/` prefixes in `urls`.
+1. **404 Errors**: Usually a mismatch between the `assemble` source (`build/static`) and the `urls`/`cssURLs` globs, which are relative to `static/`.
 2. **Unexpected token '<'**: Occurs when Liferay serves the untranspiled `src/index.js` (JSX) instead of the compiled bundle. Check the `assemble` source directory.
 3. **Build Failures**: `react-scripts` is stricter than `liferay-npm-scripts` regarding global variables (ESLint) and HTML validity.
-4. **Project Grouping**: `frontend` and `batch` client extensions should be in separate projects to avoid Workspace SDK grouping constraints.
+4. **Project Grouping**: `frontend` and `batch` client extensions must be separate projects (`rules/client-extension-types.md`).
+5. **CSS not loading**: the key is `cssURLs` (capital `URLs`); a misspelled key is ignored silently.

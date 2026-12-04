@@ -5,30 +5,31 @@ description: Expert guidance for interacting with the Liferay MCP Server (lifera
 
 # liferay-mcp
 
-## Instructions
-1. **Three-Step API Integration Flow**:
-   - **Step 1: Discovery**: Call `mcp__liferay-mcp__get-openapis` to discover the correct service path prefix and endpoint YAML URL.
-   - **Step 2: Inspection**: Use `mcp__liferay-mcp__get-openapi` with the discovered YAML URL to inspect path parameters, payload schemas, and HTTP methods.
-   - **Step 3: Execution**: Use `mcp__liferay-mcp__call-http-endpoint` to call the endpoint.
-2. **Tool Constraints**:
-   - **Path Parameter**: The path parameter for `call-http-endpoint` must be relative to the Liferay context prefix (e.g., `/headless-object/v1.0/object-definitions`). Do not include the host name or duplicate the leading `/o`.
-   - **No Batch Calls**: Never call batch or bulk endpoints via `call-http-endpoint` to prevent timeouts or performance impact; perform individual operations instead.
-3. **Environment Setup & Configuration**:
-   - **Authentication**: Set the `LIFERAY_MCP_BASIC_AUTH` environment variable in your `.env` file to your Base64 encoded credentials (`email:password`).
-   - **MCP Endpoint**: Set the `LIFERAY_MCP_URL` environment variable in your `.env` file to your target Liferay MCP server gateway URL (e.g., `http://localhost:8080/o/mcp`).
-4. **Environment Safety**:
-   - Be extremely cautious when executing mutating operations. Confirm the targeted environment configured via `$LIFERAY_MCP_URL` before running destructive commands.
+The `liferay-mcp` server exposes a live Liferay instance's Headless APIs as tools. Use it to confirm exact paths and payloads instead of guessing, and to make changes directly.
 
-## Key Endpoint Directory (Quick-Reference)
-- **Objects & Data Modeling**:
-  - Definition/Admin: `/object-admin/v1.0`
-  - Instance CRUD: `/headless-object/v1.0`
-- **Liferay Commerce**:
-  - Catalog Admin: `/headless-commerce-admin-catalog/v1.0`
-  - Pricing Admin: `/headless-commerce-admin-pricing/v2.0`
-  - Delivery Catalog: `/headless-commerce-delivery-catalog/v1.0`
-  - Cart: `/headless-commerce-delivery-cart/v1.0`
-  - Orders: `/headless-commerce-delivery-order/v1.0`
-- **Content & Portal Management**:
-  - Web Contents / Documents: `/headless-delivery/v1.0`
-  - Fragments Admin: `/headless-admin-fragment/v1.0`
+## Connection
+
+- Enable feature flag `LPD-63311` on the instance.
+- Endpoint: `/o/mcp` on 2026.Q1+ (Streamable HTTP); `/o/mcp/sse` on 2025.Q4 (SSE).
+- The client config reads `LIFERAY_MCP_URL` (e.g. `http://localhost:8080/o/mcp`) and `LIFERAY_MCP_BASIC_AUTH` (Base64 of `email:password`) from the environment / `.env`. Use real credentials, not `test@liferay.com:test`, on any shared instance.
+
+## Current Releases: Tool Sets
+
+Each Headless module is a **tool set** (`object-admin-v1.0`, `headless-delivery-v1.0`, `headless-admin-user-v1.0`, `headless-commerce-admin-catalog-v1.0`, …), and each published custom object is one too (`c-<plural>`, e.g. `c-contactprofiles`). Always go in this order:
+
+1. **`getToolSetsPage`** — list the tool sets and pick the one for the task.
+1. **`getToolSetToolSetNameToolSummariesPage`** (`toolSetName`) — list its tools (one per endpoint) and pick one.
+1. **`getToolSetToolSetNameTool`** (`toolSetName`, `toolName`) — read the tool's `inputSchema`. Never skip this.
+1. **`postToolSetToolSetNameToolInvoke`** (`toolSetName`, `toolName`, `body`) — build `body` to match the `inputSchema` exactly. When the schema has a `body` property, the request payload stays nested under `body`, with path and query parameters beside it: `{"body": {...}, "itemId": "123"}`.
+
+The `getToolSetsPage` result is large; search it for the module name rather than reading all of it.
+
+## Older Releases: Three Tools
+
+Some instances (2025.Q4 era) expose instead: `get-openapis` (discover modules and their OpenAPI URLs) → `get-openapi` (inspect one spec) → `call-http-endpoint` (call it, with a path relative to the `/o` prefix, e.g. `/headless-object/v1.0/object-definitions`, no host and no second `/o`). Use whichever set the connected server lists.
+
+## Rules
+
+- **No batch or bulk endpoints through MCP** (`/batch`, `export-batch`, …); they time out. Do individual calls, or use a batch client extension.
+- **Confirm the target before mutating.** Check which instance `LIFERAY_MCP_URL` points to before any create, update or delete, and ask before destructive changes.
+- Base paths, flags and OAuth scopes are not in the specs: see `liferay-shared/rules/headless-apis.md`.

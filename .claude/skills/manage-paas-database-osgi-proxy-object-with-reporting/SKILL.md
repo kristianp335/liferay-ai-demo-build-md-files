@@ -5,21 +5,9 @@ description: Build read-only reporting dashboards in Liferay backed by an extern
 
 # Manage PaaS Database OSGi Proxy Object with Reporting
 
-This skill provides expert procedural knowledge for creating high-performance, read-only reporting dashboards in Liferay. It covers the full stack: from PostgreSQL database functions, through a custom OSGi Cognitive Gateway mapping, up to headless REST APIs, and finally into interactive, cross-communicating frontend fragments (Data Tables, ApexCharts, Filters, Searches, and Exports).
+Read-only reporting dashboards over a PaaS PostgreSQL database: PostgreSQL functions → custom OSGi Cognitive Gateway proxy object → Headless Object API → cooperating dashboard fragments (table, ApexCharts, filters, search, PDF/CSV export to Documents & Media).
 
-## Core Workflows
-
-- **Database Functions:** Creating PostgreSQL functions that support dynamic OData filtering, keyword searching, and avoid function overloading conflicts.
-- **Cognitive Gateway OSGi:** Intercepting Liferay's Object API requests to manually parse OData strings, correct misrouted search parameters, and dynamically append `ORDER BY` sorting clauses based on mapping schemas.
-- **Headless Object Provisioning:** Configuring Liferay Custom Objects with `indexed: true` and virtual search fields to bypass strict Headless API parameter dropping.
-- **Frontend Dashboard Fragments:** Building complex, cooperating UI fragments that share state via JavaScript CustomEvents, including Data Tables with DAM exports (PDF/CSV) and dynamic ApexCharts.
-
-## STRICT EXECUTION PROTOCOL (MANDATORY READS)
-
-You MUST NOT rely on pre-existing knowledge of Liferay proxy objects or OSGi storage. You MUST use the `Read` tool to read the following documents BEFORE attempting to build or debug reporting proxy objects:
-
-- **[REPORTING_DASHBOARD_ARCHITECTURE.md](references/REPORTING_DASHBOARD_ARCHITECTURE.md)**: The definitive guide on how all layers (DB, OSGi, Liferay Objects, and Fragments) interact to provide filtering, searching, sorting, and charting.
-- **`.claude/skills/liferay-shared/references/LIFERAY_BEST_PRACTICES.md`**: The shared Liferay best practices that apply to every skill.
+Read **[REPORTING_DASHBOARD_ARCHITECTURE.md](references/REPORTING_DASHBOARD_ARCHITECTURE.md)** before building or debugging any layer. Its key traps: drop-then-create PostgreSQL functions to avoid overloads, `indexed: true` on every filterable field, a virtual `search` field because `?search=` is dropped, and parsing OData and sort arrays yourself in the gateway.
 
 ## Related Skills
 

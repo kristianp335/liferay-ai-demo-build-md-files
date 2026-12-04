@@ -1,20 +1,6 @@
----
-
-description: Back a Liferay Object with an external data source using the Object Entry Manager CET pattern. Use when the user wants to connect an object to an external REST API, database, or SaaS system rather than storing data in Liferay's own database.
-name: integrate-external-data
-
----
-
-# Integrate External Data
+# External Data (Object Entry Manager)
 
 The Object Entry Manager pattern lets Liferay Objects delegate storage and retrieval to a microservice. Object CRUD calls proxy to the external service; Liferay UI, workflows, and permissions all work transparently.
-
-## When to Invoke
-
-- "Connect this object to our Salesforce data"
-- "Back this object with an external REST API"
-- "I want Liferay to display records from an external system"
-- Called by `manage-objects` when `storageType: ext-Service` is specified
 
 ## Architecture
 
@@ -58,26 +44,31 @@ curl \
 	--user "test@liferay.com:test"
 ```
 
-Use `"storageType": "salesforce"` for native Salesforce integration, or `"storageType": "ext-Service"` for the custom CET pattern. For `ext-Service`, proceed to **Scaffold the `objectEntryManager` CET**.
+The example above uses `"storageType": "salesforce"` (native Salesforce integration). For the custom CET pattern use `"storageType": "ext-Service"` and continue below.
 
 ### Scaffold the `objectEntryManager` CET
 
-Call `scaffold-client-extension` with type `objectEntryManager`. The CET is a microservice that Liferay calls inbound.
-
-Minimum `client-extension.yaml` entry:
+The CET is a microservice that Liferay calls inbound, so it is a `microservice` project with an `oAuthApplicationUserAgent` companion (`rules/client-extension-types.md`, `liferay-server-cx`). Required fields per the type card:
 
 ```yaml
+<workspace-id>-oauth:
+  .serviceAddress: localhost:<microservice-port>
+  .serviceScheme: http
+  name: <Name> OAuth
+  scopes:
+    - Liferay.Headless.Object.everything
+  type: oAuthApplicationUserAgent
+
 <workspace-id>-entry-manager:
-  baseURL: "http://host.docker.internal:<microservice-port>"
   name: <Name> Entry Manager
-  oAuthApplicationHeadlessServerExternalReferenceCode: <workspace-id>-oauth
-  objectDefinitionRestContextPath: "/o/c/<pluralLabel>"
+  oAuth2ApplicationExternalReferenceCode: <workspace-id>-oauth
+  objectDefinitionRestContextPath: /o/c/<pluralLabel>
+  resourcePath: /<path>
   type: objectEntryManager
 ```
 
-Where:
-- `baseURL` is the address Liferay uses to reach the microservice (use `host.docker.internal` in Docker environments)
-- `objectDefinitionRestContextPath` matches the published object's plural label
+- `objectDefinitionRestContextPath` must match the published object's REST path exactly.
+- In Docker, the service address is usually `host.docker.internal:<port>`.
 
 ### Implement the Microservice
 
@@ -105,17 +96,11 @@ The microservice must respond to the five endpoints above. Use any stack (Spring
 }
 ```
 
-Liferay sends the `X-Liferay-Token` header with each call for the CET to verify authenticity.
+Liferay authenticates its calls through the companion OAuth entry; check the `Authorization` header on the first call you receive.
 
-### Wire OAuth
+### Scopes and Deploy
 
-Call `setup-oauth` to add the companion `oAuthApplicationHeadlessServer` entry to `client-extension.yaml`. The entry manager needs scopes to call back into Liferay when it must resolve related objects or write audit entries.
-
-Minimum scope: `Liferay.Headless.Object.everything`. Add `Liferay.Object.Admin.REST.everything` if the entry manager needs to inspect or modify the object definition itself.
-
-### Deploy
-
-Run `deploy-and-verify` from the client extension root. Then start the microservice separately on the port declared in `baseURL`.
+Minimum scope: `Liferay.Headless.Object.everything`; add `Liferay.Object.Admin.REST.everything` if the entry manager inspects or changes the definition (`liferay-cx-frontend/references/SETUP_OAUTH_GUIDE.md`). Deploy the project, then start the microservice on the port in `.serviceAddress`.
 
 ### Verify
 
@@ -144,11 +129,7 @@ Check the microservice logs to confirm Liferay forwarded the calls. If entries a
 
 | Symptom | Check |
 | --- | --- |
-| 500 on entry creation | Microservice unreachable at `baseURL`; check network and port |
-| 401 from microservice | `X-Liferay-Token` validation failing; verify the token algorithm |
+| 500 on entry creation | Microservice unreachable at `.serviceAddress`; check network and port |
+| 401 from microservice | Token validation failing in the microservice |
 | CET not linked to object | `objectDefinitionRestContextPath` must match exactly; redeploy after fix |
 | Empty list from Liferay | Microservice returns nonenvelope JSON; wrap in the Headless page envelope |
-
-## Success Signal
-
-TODO / inferred — verify against a running bundle. The `### Verify` step above (POST then GET on `/o/c/<pluralLabel>` return external system records; microservice logs show forwarded CRUD calls) is the observable completion check; confirm on a live bundle.

@@ -1,44 +1,56 @@
----
-description: Guide for generating, deploying, and verifying Liferay Client Extensions for beginners
-globs: client-extensions/**
-alwaysApply: false
----
+# Client Extension Basics
 
-# Liferay Client Extension Mentor Protocol (Beginner Friendly)
+Type names and required fields: `rules/client-extension-types.md`. Which types may share one project: same card → "Which Types May Share a Project".
 
-## 0. Pre-Flight Check
-- Verify if the user wants a guided experience with creating a sample Client Extension. If they decline, this guide should only be used as a reference
+## Where They Live
 
-## 1. One-Shot Generation
-- Create `client-extensions/liferay-hello-world/` folder
-**ALWAYS** reference the official Liferay sample as the source of truth:
-- **Sample Location**: https://github.com/liferay/liferay-portal/tree/master/workspaces/liferay-sample-workspace/client-extensions/liferay-sample-custom-element-1
-- **Key Files to Reference**:
-  - `client-extension.yaml` - Use this as the template structure, start with the **exact** sample configuration for now.
-  - `assets/index.js` - Reference for JavaScript structure
-  - `assets/style.css` - Reference for CSS structure
-- **No build.gradle needed**: The Liferay workspace plugin automatically detects client extensions in the `client-extensions/` directory
-- Add "Hello World" message with custom styling
+- Each client extension project is a folder under the workspace's `client-extensions/` directory. No `build.gradle` is needed; the workspace plugin detects them.
+- Start from Liferay's samples rather than memory: <https://github.com/liferay/liferay-portal/tree/master/workspaces/liferay-sample-workspace/client-extensions> (e.g. `liferay-sample-custom-element-1`). Copy a sample's `client-extension.yaml` structure exactly, then change names.
 
-## 2. Deployment Guidance
-- Explain that Blade uses the Gradle Wrapper (`blade gw`) to package your code into a `.zip` file and deploy to the Liferay server
-- Deploy command: `blade gw deploy`. Will automatically copy zip to the Liferay server in `osgi/client-extensions`. Run this for the user as part of the One-shot generation.
-- Verify the `bundles/` folder exists. If it doesn't exist, guide users through the initial setup guide
-- Verify the Liferay server is currently running at `localhost:8080` so the user can test the extension
-- Explain in Liferay, Client Extensions are "detached" from the core. We are building a small application that the portal will "host"
+## `client-extension.yaml`
 
-## 3. Log Verification
-- Look for the log entry similar to `STARTED [extension-id]`
-- Explain this log entry confirms Liferay detected your new extension and has registered it in the OSGi registry
+Each extension is its **own top-level key**; `assemble` is a top-level block that copies built files into `static/`, and URLs are relative to that:
 
-## 4. UI Registration & Interaction 
-Guide the user through the Liferay UI using the following steps
-1. Open a Site Page and enter **Edit Mode** (Click the 'Pencil' icon)
-2. Open the **Fragments and Widgets** sidebar (Click the '+' icon)
-3. Select the **Widgets** tab and scroll to the **Client Extensions** category
-4. Drag `[Extension Name]` onto the page layout
-5. Click **Publish** to view the widget and interact with it
+```yaml
+assemble:
+  - from: assets
+    into: static
 
-## 5. Follow-up Actions
-- Ask the user if they want to create another type of Client Extension
-- Additional Client Extension samples and types can be found under https://github.com/liferay/liferay-portal/tree/master/workspaces/liferay-sample-workspace/client-extensions/
+acme-main-css:
+  name: "Acme Main CSS"
+  type: globalCSS
+  url: "css/main.css"
+
+acme-global-js:
+  name: "Acme Global JS"
+  type: globalJS
+  url: "js/global.js"
+  async: true
+  data-senna-track: permanent
+  fetchpriority: low
+```
+
+Do **not**:
+
+- put `assemble` inside an extension entry — it is always a top-level block;
+- group extensions under a single `client-extension:` key, or add file-level `id`/`name` keys;
+- list several files under one `urls` entry of a `globalCSS`/`globalJS` — **one file per extension**.
+
+An OAuth entry is referenced by its **top-level key**, not its `name` (`SETUP_OAUTH_GUIDE.md`).
+
+## Build and Deploy
+
+**Local bundle:** from the project folder run `blade gw deploy`. It builds a `.zip` into the project's `dist/` and copies it to `bundles/osgi/client-extensions/`. The log then shows `STARTED <extension-id>`.
+
+**Liferay PaaS:** frontend client extensions are deployed as the project **folder** (unzipped), not as a zip. Server-side (microservice) extensions are the exception: they are built to a zip and deployed with `lcp deploy --extension` (`liferay-server-cx/references/LIFERAY_SERVER_CX_GUIDE.md`).
+
+<!-- TODO(Liferay SE): add the exact PaaS steps for frontend client extensions (where the folder goes, how it is picked up). -->
+
+Never zip a client extension and a fragment collection together.
+
+## Verify
+
+1. The log shows `STARTED <extension-id>`, and Applications → Client Extensions lists it.
+1. The asset loads at its direct URL (`/o/<extension-id>/css/main.css`).
+1. Page source: `globalCSS`/`globalJS` are injected into `<head>`.
+1. A `customElement` appears in the Page Editor under **Fragments and Widgets → Widgets → Client Extensions**; drag it onto a page and publish.

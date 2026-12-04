@@ -1,11 +1,4 @@
----
-
-description: Create and manage Liferay CMS Spaces, Content Structures, Content Entries, folders, and Basic Documents over REST or a batch client extension, connect a Space to a Site so its content renders, and decide when editorial content belongs in CMS instead of a plain Object. Use when the user mentions a CMS Space, a content structure, editorial content, or a Collection Display that shows nothing for a depot-scoped structure.
-name: manage-cms
-
----
-
-# Manage CMS
+# CMS: Spaces, Structures, Entries, Documents
 
 The CMS product is an editorial layer **on top of Objects**, not a separate engine:
 
@@ -18,21 +11,15 @@ The CMS product is an editorial layer **on top of Objects**, not a separate engi
 
 Everything below was verified live on 2026.q3.2 (2026-09-29) unless marked otherwise. The CMS module needs no feature flag there.
 
-## When to Invoke
-
-- "Create a Space", "add a content structure", "put news/articles/specs in the CMS"
-- A Collection Display, Data Set, or page bound to a depot-scoped structure renders nothing, even for an admin
-- Deciding whether a new content type is a CMS structure or a plain object
-
 ## Modeling Decision
 
 The choice is authorial intent, not capability — both are Object Definitions:
 
 | Need | Use |
 | --- | --- |
-| Authored and revised over time, needs draft, versioning, scheduling, reuse across pages | CMS Content Structure (this skill) |
-| One record per event or transaction, created by a system or a form | Plain object (`manage-objects`) |
-| Transactional records that point at editorial content | A plain object with a normal relationship to the CMS structure (`manage-objects` → "Add Relationships") |
+| Authored and revised over time, needs draft, versioning, scheduling, reuse across pages | CMS Content Structure (this guide) |
+| One record per event or transaction, created by a system or a form | Plain object (`OBJECT_DEFINITION_CREATION_AND_POPULATION.md`) |
+| Transactional records that point at editorial content | A plain object with a normal relationship to the CMS structure |
 
 Quick test: if an author would open it in an editor, leave mid-edit, and publish later, it is CMS content.
 
@@ -123,7 +110,7 @@ The same `POST /o/object-admin/v1.0/object-definitions` as any object, with `"sc
 - **`status: {"code": 0}` in the body publishes it at once** (`approved`, no publish call).
 - **`restContextPath` is `/o/c/<name lowercased + "es">`** (`ZzTestNews` → `/o/c/zztestnewses`). Read it from the response rather than guessing.
 - **Name the display-title field literally `title`**, and point `titleObjectFieldName` at it. With any other name, the CMS content browser shows every entry as "Untitled Asset", although the entry, its GET, and its friendly URL are correct (verified 2026.q3.2). `title` is not a reserved name; `system: false` is also accepted.
-- **Give every field its own ERC**, so a repeated batch or scripted write can upsert it (`manage-objects`).
+- **Give every field its own ERC**, so a repeated batch or scripted write can upsert it.
 
 #### Custom File Types (Verified on 2026.q3.5)
 
@@ -216,7 +203,7 @@ curl \
 - **Moving.** `POST /o/cms/basic-documents/<id>/by-object-entry-folder-id/<folderId>/move` takes no body.
 - **Actions.** Basic Documents and user-authored structures expose the same HATEOAS set: `get`, `update`, `replace`, `delete`, `move`, `move-replace`, `copy`, `copy-replace`, `duplicate`, `versions`, `expire`, `permissions`, `share`, `get-by-scope`. Only `move` was exercised.
 - **Guest downloads.** A Guest also needs `DOWNLOAD_FILE` to get a usable `file.link.href` (`rules/guest-access.md`).
-- **The file can carry a chosen ERC:** `"file": {"externalReferenceCode": "<file-erc>", "fileBase64": …, "name": …}` gives the file's `DLFileEntry` that ERC, in the Space's group. It sits in a hidden repository of the structure's portlet. An object field with `fileSource: CMSBasicDocument` can then link it by that ERC (`manage-objects`). Verified on 2026.q3.5.
+- **The file can carry a chosen ERC:** `"file": {"externalReferenceCode": "<file-erc>", "fileBase64": …, "name": …}` gives the file's `DLFileEntry` that ERC, in the Space's group. It sits in a hidden repository of the structure's portlet. An object field with `fileSource: CMSBasicDocument` can then link it by that ERC. Verified on 2026.q3.5.
 - **An identical re-PUT adds a version** of the entry (`objectentry.version` 1 → 2, a second `objectentryversion`), though the file is untouched. Compare before you write.
 - **An entry's `file.size` is a display string** (`"588 KB"`), not bytes. To compare a stored file, read `GET /o/headless-delivery/v1.0/documents/{file.id}?nestedFields=contentValue` as an administrator: it serves the file in the structure's hidden repository too, with `sizeInBytes` and the base64 content. `file.mimeType` can differ from the uploaded type (a `.srt` sent as `text/plain` is stored as `application/x-subrip`), so do not compare it. Verified on 2026.q3.5.
 - **Unknown properties are dropped silently.** For example, a `description` on an External Video, which has only `title` and `videoURL`, answers `200` and reads back `null`. Verify a written field by reading it back.
@@ -302,7 +289,7 @@ Measured with two throwaway users, one holding a regular role with no CMS grants
 
 ## Batch CET Path (Verified on 2026.q3.1)
 
-To make a whole Space reproducible, use one `batch` CET (`manage-objects` → "Initialize in Bulk via a Batch Client Extension" for the project layout, the top-level `assemble`, and the entry file shape). CMS specifics, in file order:
+To make a whole Space reproducible, use one `batch` CET (`BATCH_OBJECT_CLIENT_EXTENSION_GUIDE.md` for the project layout, the top-level `assemble`, and the entry file shape). CMS specifics, in file order:
 
 ```text
 00-00-space.batch-engine-data.json        className com.liferay.headless.asset.library.dto.v1_0.AssetLibrary — {name, type: "Space"} is enough
@@ -336,4 +323,4 @@ To make a whole Space reproducible, use one `batch` CET (`manage-objects` → "I
 - Every structure is `approved` and accepts exactly the intended Spaces.
 - Entries and folders read back in the right place.
 - `connected-sites` lists every Site that renders the content.
-- A page bound to a structure shows its entries to an admin, and to the intended audience once permissions are granted (`manage-roles-permissions`).
+- A page bound to a structure shows its entries to an admin, and to the intended audience once permissions are granted (`ROLES_PERMISSIONS_GUIDE.md`).

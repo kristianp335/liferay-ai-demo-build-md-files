@@ -1,6 +1,6 @@
 # Client Extension Types
 
-> **Before authoring:** Load `scaffold-client-extension` before writing any `client-extension.yaml`, and `theme-and-design` for `themeCSS` / `globalCSS`.
+> **Procedure:** `liferay-cx-frontend/references/GUIDED_CLIENT_EXTENSION.md`; for `themeCSS` / `globalCSS` also `liferay-ui-fragments/references/THEME_AND_DESIGN_GUIDE.md`.
 
 Sourced from `modules/sdk/gradle-plugins-workspace/src/main/resources/com/liferay/gradle/plugins/workspace/internal/client/extension/client-extension.properties`.
 
@@ -155,7 +155,6 @@ These CETs import bulk data or initialize a full site.
 
 ## References
 
-- `skills/scaffold-client-extension/SKILL.md` and `skills/guided-client-extension/SKILL.md` — the primary consumers of this card.
 - `rules/oauth-scopes.md` — scopes required per CET type.
 - `rules/site-initializer-format.md` — the `siteInitializer` CET tree.
 - Client extensions: `https://learn.liferay.com/w/dxp/development/client-extensions`

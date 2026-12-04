@@ -1,27 +1,14 @@
----
-
-description: Create and configure Liferay Data Sets (Frontend Data Sets) over Object entries through the data-set-admin API — table, list, and card views, columns and renderers, filters, default sort, row and creation actions, custom renderer and filter client extensions — then place the Data Set fragment on a page and move the definition between environments. Use when the user asks for a table, list, or card grid of object entries, a filterable listing, or a Data Set that renders nothing or crashes.
-name: manage-data-sets
-
----
-
-# Manage Data Sets
+# Data Sets (Frontend Data Sets)
 
 A **Data Set** is a configurable table, list, or card view over a REST collection, usually an object's `/o/c/<plural>`. It is built from the Data Set definition (the `data-set-admin` API) and the **Data Set fragment** placed on a page. The definition itself is stored as entries of the system object `L_DATA_SET`, with one related object per child type.
 
 Everything below was verified live on 2026.q3.2 + hotfix-1 (2026-09-29): writes read back over the API, the rendered page checked in a browser, and admin UI shapes captured for comparison.
 
-## When to Invoke
-
-- "Show the books in a table", "a filterable list of …", "cards of …", "add a column / filter / sort / row action"
-- A Data Set fragment shows nothing, "No Results Found", or "An unexpected error occurred"
-- Moving a Data Set to another environment
-
-Page placement is `manage-pages`, grants are `manage-roles-permissions`, and renderer or filter CETs are `scaffold-client-extension`.
+Grants: `ROLES_PERMISSIONS_GUIDE.md`. Renderer and filter CETs: `rules/client-extension-types.md` (`fdsCellRenderer`, `fdsFilter`).
 
 ## Prerequisites
 
-- **Feature flag `LPS-164563`** (note the `LPS` prefix). Without it, `data-set-admin` returns `404`. See `feature-flags`.
+- **Feature flag `LPS-164563`** (note the `LPS` prefix). Without it, `data-set-admin` returns `404`. See `liferay-admin/references/FEATURE_FLAGS_GUIDE.md`.
 - **The module has no version segment:** `/o/data-set-admin/data-sets`; `/o/data-set-admin/v1.0/…` returns `404`.
 - **The OpenAPI spec is per resource**, not at the module root: `/o/data-set-admin/<resource>/openapi.json` for `data-sets`, `table-sections`, `sorts`, `actions`, `date-filters`, `selection-filters`, `client-extension-filters`, `list-sections`, `cards-sections`, `snapshots`. Read required fields there. `data-sets` also exposes `validate`, `batch`, `export-batch`, and `permissions`.
 

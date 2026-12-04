@@ -1,23 +1,8 @@
----
+# Form Containers
 
-description: Build a Liferay Form Container — the native page element that creates or edits an Object entry from a Content Page or a Display Page Template — over the live page API or the site initializer tree. Covers field fragment keys, the submit button, multistep forms, success redirects, hidden context fields, edit forms on a DPT, the gated-content recipe (teaser and form, then the full entry), and the permission that makes a form render at all. Use when the user asks for a form that saves to an object, a lead or contact form, gated content behind a form, an edit form on a display page, or a form that renders nothing.
-name: manage-form-containers
+A **Form Container** binds a form to a published object. Its children are field fragments (`INPUTS-*`) and a submit button, and submission creates the entry, or updates it on an edit form. Submissions post to the classic `/c/portal/edit_info_item` controller, not to `/o/c/...`, so no custom fragment or client extension is needed for the common case. Use it for contact, lead and registration forms, gated content, and edit forms on display pages.
 
----
-
-# Manage Form Containers
-
-A **Form Container** binds a form to a published object. Its children are field fragments (`INPUTS-*`) and a submit button, and submission creates the entry, or updates it on an edit form. Submissions post to the classic `/c/portal/edit_info_item` controller, not to `/o/c/...`, so no custom fragment or client extension is needed for the common case.
-
-Everything below was verified live on 2026.q3.2 (2026-09-29), mostly against shapes the Page Editor itself produced.
-
-## When to Invoke
-
-- "Add a form that saves to <object>", "a contact / lead / registration form"
-- "An edit form on the display page", "a two-step form", "redirect after submit"
-- A form that renders nothing, or submits and stores empty values
-
-`manage-pages` owns the page and the whole-page write; `manage-roles-permissions` owns the grants; `scaffold-form-fragment` owns custom input fragments.
+Everything below was verified live on 2026.q3.2 (2026-09-29), mostly against shapes the Page Editor itself produced. Custom input fragments: `LIFERAY_FORM_FRAGMENT_GUIDE.md`. Grants: `liferay-data-apis/references/ROLES_PERMISSIONS_GUIDE.md`.
 
 ## First: Grant `ADD_OBJECT_ENTRY`, or the Form Does Not Exist
 
@@ -25,7 +10,7 @@ Everything below was verified live on 2026.q3.2 (2026-09-29), mostly against sha
 
 ## The Element, Over the Live API
 
-Place it with the whole-page PUT (`manage-pages` → "Page Specification Workflow"). This is what the Page Editor produces:
+Place it with a whole-page PUT on `headless-admin-site` (verify the page write shape via `liferay-mcp` first). This is what the Page Editor produces:
 
 ```json
 {
@@ -199,7 +184,7 @@ Layout rules, native elements only and no custom CSS:
 
 ## The Element, in the Site Initializer Tree
 
-The tree uses a different vocabulary: a `Form` element with `formConfig.formReference`, not `FormContainer`. See `manage-pages` → "Links, Forms, and Menus in the Tree". Its field children are `INPUTS-*` fragments with `fragmentConfig.inputFieldId: "ObjectField_<field>"`. For a form bound to another object than the DPT's, use `formReference.className` with the suffixed class name; an `ObjectEntry` plus `classType` renders an empty drop zone. The success redirect is `formConfig.formSuccessSubmissionResult`, not the live key above: `manage-pages` → "Links, Forms, and Menus in the Tree".
+The tree uses a different vocabulary: a `Form` element with `formConfig.formReference`, not `FormContainer`. Its field children are `INPUTS-*` fragments with `fragmentConfig.inputFieldId: "ObjectField_<field>"`. For a form bound to another object than the DPT's, use `formReference.className` with the suffixed class name; an `ObjectEntry` plus `classType` renders an empty drop zone. The success redirect is `formConfig.formSuccessSubmissionResult`, not the live key above.
 
 **The success result in the tree** is `formConfig.formSuccessSubmissionResult` (`FormLayoutStructureItemImporter._getSuccessMessageJSONObject`; verified on 2026.q3.5):
 
@@ -253,7 +238,7 @@ Rows and spacers in the tree are `Row` → `Column` → `Fragment`, inside the `
 
 ## Custom Input Fragments as Fields
 
-A custom `"type": "input"` fragment (`scaffold-form-fragment`) placed through the live API is a `FormFragment` with `"fragmentReferenceType": "FragmentItemExternalReference"` and the fragment's ERC. **Send its real `html`, `css`, and `js` on `fragmentInstance`.** With an empty `html`, the field wrapper renders but its content is empty, and the field submits nothing — no error anywhere. Only `DefaultFragmentReference` (the built-in `INPUTS-*`) is backfilled from an empty `html`. To change such a field's code later, re-add it under a **new** element ERC (`manage-pages`).
+A custom `"type": "input"` fragment (`LIFERAY_FORM_FRAGMENT_GUIDE.md`) placed through the live API is a `FormFragment` with `"fragmentReferenceType": "FragmentItemExternalReference"` and the fragment's ERC. **Send its real `html`, `css`, and `js` on `fragmentInstance`.** With an empty `html`, the field wrapper renders but its content is empty, and the field submits nothing — no error anywhere. Only `DefaultFragmentReference` (the built-in `INPUTS-*`) is backfilled from an empty `html`. To change such a field's code later, re-add it under a **new** element ERC.
 
 ## On a Display Page Template
 
@@ -333,14 +318,14 @@ There is no submission event to hook. Liferay swaps the form's markup for the su
 })();
 ```
 
-Use a native `successFormContainerSubmissionResult` whenever one fits. To track the submission in Analytics Cloud, see `manage-analytics`.
+Use a native `successFormContainerSubmissionResult` whenever one fits. To track the submission in Analytics Cloud, see `liferay-admin/references/MANAGE_ANALYTICS_GUIDE.md`.
 
 ## Recipe: Gated Content on a Display Page
 
 "A teaser and a form, then the full content of the same entry", built in the site initializer tree only. Assembled and verified end to end as an anonymous visitor on 2026.q3.2 (2026-10-05):
 
 1. **Two DPTs for the content type**, both with `"contentType": {"className": "[$OBJECT_DEFINITION_CLASS_NAME:<Content>$]"}` in `display-page-template.json`: the gated one `"defaultTemplate": true` (listing links with `displayPageURL` land on it), the full one `false`.
-1. **The gated DPT** holds one wrapper fragment (teaser editables mapped with `contextSource: "DisplayPageItem"`, plus `<lfr-drop-zone id="<zone>">` in its HTML). In the tree the drop zone's content must be explicit:
+1. **The gated DPT** holds one wrapper fragment (teaser editables mapped with `contextSource: "DisplayPageItem"`, plus `<lfr-drop-zone data-lfr-drop-zone-id="<zone>">` in its HTML). In the tree the drop zone's content must be explicit:
 
 	```text
 	Fragment (wrapper)
@@ -352,8 +337,8 @@ Use a native `successFormContainerSubmissionResult` whenever one fits. To track 
 	```
 
 	Leave `formSuccessSubmissionResult` out: the default embedded message is the marker the watcher waits for.
-1. **The wrapper's `index.js` is the watcher** ("Reacting to Success in the Browser"). It reads the entry id (`INFO_ITEM.objectEntryId`, written as a data attribute), the site path (`${themeDisplay.getPathFriendlyURLPublic()}${themeDisplay.getScopeGroup().getFriendlyURL()}`) and the environment-specific `classNameId` and DPT URL (`fragmentConfig`, `manage-pages` → "Links, Forms, and Menus in the Tree"), then opens `<site>/e/<dpt-url>/<classNameId>/<entryId>`. To let the next page tell a gated arrival from a direct one, set a `sessionStorage` flag keyed by the entry id before redirecting.
-1. **The full DPT** maps the remaining fields. Any tracking runs in its own fragment JS on load (`manage-analytics`).
+1. **The wrapper's `index.js` is the watcher** ("Reacting to Success in the Browser"). It reads the entry id (`INFO_ITEM.objectEntryId`, written as a data attribute), the site path (`${themeDisplay.getPathFriendlyURLPublic()}${themeDisplay.getScopeGroup().getFriendlyURL()}`) and the environment-specific `classNameId` and DPT URL (passed in through `fragmentConfig`), then opens `<site>/e/<dpt-url>/<classNameId>/<entryId>`. To let the next page tell a gated arrival from a direct one, set a `sessionStorage` flag keyed by the entry id before redirecting.
+1. **The full DPT** maps the remaining fields. Any tracking runs in its own fragment JS on load (`liferay-admin/references/MANAGE_ANALYTICS_GUIDE.md`).
 1. **Guest grants** in `resource-permissions.json`, scope `"1"`: `VIEW` on the content's `[$OBJECT_DEFINITION_CLASS_NAME:…$]`, and `ADD_OBJECT_ENTRY` (no `VIEW`) on `com.liferay.object#[$OBJECT_DEFINITION_ID:<Target>$]`.
 
 The full DPT stays reachable by URL without the form. Say so to the user: this is a soft gate.

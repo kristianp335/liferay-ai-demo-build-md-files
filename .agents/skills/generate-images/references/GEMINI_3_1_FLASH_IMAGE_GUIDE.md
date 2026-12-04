@@ -7,13 +7,10 @@ This file contains specific instructions and guidelines for using the `gemini-3.
 - **Supported Methods:** `generateContent`, `batchGenerateContent`
 - **Endpoint:** `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key={api_key}`
 
-## Core Capabilities
-- **High-Speed Generation:** Cost-effective, low-latency image generation.
-- **Search Grounding:** Supports Google Image Search Grounding to generate real-world entities accurately.
-- **Thinking Levels:** Can be configured to reason through complex layout or label instructions (e.g., `thinkingLevel: "high"` or `"minimal"`).
-- **Text Rendering:** Excellent handling of internationalized (i18n) text rendered within images.
-- **Aspect Ratios:** Supports up to 15 different aspect ratios (e.g., `16:9`, `1:1`, `9:16`, `21:9`) and extreme aspect ratios like `4:1` or `1:8`.
-- **Resolutions:** Supports 512p (0.5K), 1K, 2K, and 4K (preview) outputs.
+## Capabilities
+- Aspect ratios such as `16:9`, `1:1`, `9:16`, `21:9`, and extremes like `4:1` or `1:8`.
+- Resolutions 512p (0.5K), 1K, 2K, and 4K (preview).
+- Good text rendering, including non-English text; a thinking level (`"minimal"` to `"high"`) for complex layouts.
 
 ## Python REST API Implementation Template
 

@@ -1,23 +1,8 @@
----
-
-description: Customize the visual appearance of a Liferay site using themeCSS client extensions, master pages, and style books. Use when the user asks to change colors or fonts, create a theme, set up a style book, define a master page header/footer, or apply WCAG accessibility guidelines.
-name: theme-and-design
-
----
-
 # Theme and Design
 
 Three layers control a site's look and feel. Apply them in this order: themeCSS (base variables and overrides), style book (token values per site), master page (header/footer layout).
 
 When iterating on a site built from a site initializer, theme changes apply **live** via `blade gw deploy` of the `themeCSS` CET — no site reprovision needed (see `rules/site-initializer-format.md`).
-
-## When to Invoke
-
-- "Change the site colors", "apply a brand theme", "create a custom theme"
-- "Set up a style book with our design tokens"
-- "Define a header and footer for all pages"
-- "Create a dark variant of the site"
-- Called by `liferay-demo-site-initializer` when the user specifies visual design requirements
 
 ## Workflow
 
@@ -103,7 +88,7 @@ $box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 @import "custom";
 ```
 
-Build the SCSS to CSS: `blade gw buildClientExtension` or configure the Sass build in `build.gradle`. Then run `deploy-and-verify`.
+Build the SCSS to CSS: `blade gw buildClientExtension` or configure the Sass build in `build.gradle`. Then deploy it (`liferay-admin/references/LIFERAY_DEPLOYMENT_GUIDE.md`).
 
 #### Apply to Site
 
@@ -186,11 +171,11 @@ A fragment's `index.css` is a stylesheet on the page, so its rules can target an
 }
 ```
 
-This is a deliberate exception to "Fragment Scoping" in `scaffold-fragment` — that rule exists to stop *accidental* cascade leakage between sibling fragments on one page. Keep the exception narrow (headings and brand chrome), keep it in the master's fragment rather than a content fragment, and comment why, or the next reader will "fix" it back into scope.
+This is a deliberate exception to the CSS scoping rule in `LIFERAY_FRAGMENT_DEVELOPMENT_GUIDE.md` — that rule exists to stop *accidental* cascade leakage between sibling fragments on one page. Keep the exception narrow (headings and brand chrome), keep it in the master's fragment rather than a content fragment, and comment why, or the next reader will "fix" it back into scope.
 
 ##### Tag Selectors Alone Miss Every Overridden Heading
 
-A `fragmentFields` literal in `page-definition.json` replaces the editable region's **inner markup**, so a title authored as `<div class="…__title"><h2>…</h2></div>` renders as that `div` with bare text — no `<h2>` survives (see `skills/manage-pages/SKILL.md` → "A Literal Override Replaces the Editable's Inner Markup").
+A `fragmentFields` literal in `page-definition.json` replaces the editable region's **inner markup**, so a title authored as `<div class="…__title"><h2>…</h2></div>` renders as that `div` with bare text — no `<h2>` survives.
 
 The rule above therefore matches the fragment's *default* heading and skips every placement that sets its own text — which, on a real site, is most of them. Name the title wrapper classes alongside the tags:
 
@@ -208,7 +193,7 @@ Verified on 2026.Q2: with tags only, `getComputedStyle` on an overridden hero ti
 
 ##### Every Content Fragment Outranks This Rule — Strip Their Heading Weights
 
-The selector above is one ID plus a **type**, so any fragment styling its own heading through a class beats it. `scaffold-fragment` requires exactly that form (`#wrapper .<wrapper-class>`), so the collision is the default outcome, not an edge case:
+The selector above is one ID plus a **type**, so any fragment styling its own heading through a class beats it. The fragment scoping rule requires exactly that form (`#wrapper .<wrapper-class>`), so the collision is the default outcome, not an edge case:
 
 ```css
 #wrapper h1                        /* master rule   — 1 id, 0 classes, 1 type */
@@ -247,7 +232,7 @@ A webfont still needs a file served from a CET; a system font stack at weight 80
 
 Verify the book landed by fetching a page and checking the override lands *after* the theme default — two declarations, e.g. `--primary: #0b5fff;` from Classic then `--primary: #14284b;` from the book. One declaration means the tokens were dropped.
 
-> **Verify the StyleBook write shape against the OpenAPI spec** (`get-openapi` MCP tool, or `GET /o/headless-admin-content/v1.0/openapi.json`). On the current API the `StyleBook` DTO exposes only `key`/`name` over `headless-admin-content`; `tokenValues`/`styleBookEntryId` shown below may not be accepted (the book would be created without tokens). If so, author the style book in the site initializer tree (`style-books/<name>/style-book.json`) or set tokens in Site Administration → Design → Style Book.
+> **Verify the StyleBook write shape against the OpenAPI spec** (via `liferay-mcp`, or `GET /o/headless-admin-content/v1.0/openapi.json`). On the current API the `StyleBook` DTO exposes only `key`/`name` over `headless-admin-content`; `tokenValues`/`styleBookEntryId` shown below may not be accepted (the book would be created without tokens). If so, author the style book in the site initializer tree (`style-books/<name>/style-book.json`) or set tokens in Site Administration → Design → Style Book.
 
 ```bash
 curl \
@@ -268,8 +253,6 @@ curl \
 ```
 
 Save the returned `id`. Apply the style book to the site via Site Administration → Design → Style Book → select.
-
-Consult learn.liferay.com for the full style book token reference (search `style book tokens`).
 
 ### Layer 3: Master Page
 
@@ -314,18 +297,11 @@ curl \
 	--user "test@liferay.com:test"
 ```
 
-The `DropZone` element must carry a `definition.fragmentSettings` block — a **bare** `{"type": "DropZone"}` does not render, and the master shows an empty body. Use `{"definition": {"fragmentSettings": {"unallowedFragments": []}}, "type": "DropZone"}` so page specific content can be placed inside the master. Note `version` is the **number** `1.1` (not the string `"1.0"`) for a master with a working drop zone. Custom header/footer fragments are referenced by `key` (the fragment's directory name) + `siteKey` (`[$GROUP_KEY$]`), exactly as in a page `page-definition.json` (see `manage-pages`); the content area is a `DropZone` element, **not** a `LAYOUT_DROP_ZONE` fragment. Master pages are typically authored in the initializer tree under `layout-page-templates/master-pages/<name>/page-definition.json` (where `pageDefinition`/`page-definition.json` is the correct importer format). Note: the **live** `headless-admin-site` `MasterPage` DTO uses `pageSpecifications`, not `pageDefinition` — prefer the initializer path, or verify the live write shape against the OpenAPI spec (`get-openapi` MCP tool, or `GET /o/headless-admin-site/v1.0/openapi.json`).
-
-Consult learn.liferay.com for the full master page template reference (search `master page templates`).
+The `DropZone` element must carry a `definition.fragmentSettings` block — a **bare** `{"type": "DropZone"}` does not render, and the master shows an empty body. Use `{"definition": {"fragmentSettings": {"unallowedFragments": []}}, "type": "DropZone"}` so page specific content can be placed inside the master. Note `version` is the **number** `1.1` (not the string `"1.0"`) for a master with a working drop zone. Custom header/footer fragments are referenced by `key` (the fragment's directory name) + `siteKey` (`[$GROUP_KEY$]`), exactly as in a page `page-definition.json`; the content area is a `DropZone` element, **not** a `LAYOUT_DROP_ZONE` fragment. Master pages are typically authored in the initializer tree under `layout-page-templates/master-pages/<name>/page-definition.json` (where `pageDefinition`/`page-definition.json` is the correct importer format). Note: the **live** `headless-admin-site` `MasterPage` DTO uses `pageSpecifications`, not `pageDefinition` — prefer the initializer path, or verify the live write shape against the OpenAPI spec (via `liferay-mcp`, or `GET /o/headless-admin-site/v1.0/openapi.json`).
 
 ## Accessibility
 
-Follow WCAG 2.1 AA as the baseline:
-
-- Color contrast: minimum 4.5:1 for normal text, 3:1 for large text (18pt+). Use a contrast checker before finalizing the `$primary` color.
-- Focus indicators: ensure Clay's default focus ring is not overridden to `outline: none` without a replacement.
-- Skip link: include a `<a href="#main-content" class="skip-link">Skip to main content</a>` in the master page header.
-- Image alt text: enforce via `data-lfr-editable-type="image"` regions, which prompt editors to provide alt text.
+Target WCAG 2.1 AA. Check `$primary` and button colors for contrast before finalizing, keep Clay's focus ring, and put a skip link in the master page header.
 
 ## Favicon and Spritemap
 
@@ -347,12 +323,15 @@ Deploy alongside the `themeCSS` CET.
 
 A `themeCSS` CET overrides Clay Design System variables and is selected per site under Design → Theme. A `globalCSS` CET is different: it injects a plain CSS file on **every page** automatically as soon as it is deployed — there is no per site selection and **no Instance Settings or manual enablement step**. Scope is controlled on the CET itself (`scope: company` injects instance wide; omitting `scope` uses the default):
 
+`assemble` is a top-level block of `client-extension.yaml`, never inside an extension entry:
+
 ```yaml
+assemble:
+  - from: assets
+    hashify: global.css
+    into: static
+
 <workspace-id>-global-css:
-  assemble:
-    - from: assets
-      hashify: global.css
-      into: static
   name: <WorkspaceId> Global CSS
   scope: company
   type: globalCSS
@@ -361,14 +340,4 @@ A `themeCSS` CET overrides Clay Design System variables and is selected per site
 
 Use `globalCSS` for site agnostic CSS that must always load; use `themeCSS` for brand tokens applied through the theme picker.
 
-## Success Signal
-
-After deploying and assigning:
-
-1. Open the site home page in the browser.
-
-1. Inspect the `<head>` for `<link>` tags referencing the `main.css` from the themeCSS CET.
-
-1. Confirm brand colors appear in primary buttons and headings.
-
-1. Run a browser contrast audit (DevTools → Accessibility) to validate WCAG compliance.
+To confirm a themeCSS CET is applied, look for a `<link>` to its `main.css` in the page `<head>`.

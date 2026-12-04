@@ -1,25 +1,10 @@
----
+# Roles and Permissions
 
-description: Create roles, assign permissions on objects and pages, and manage site memberships via Headless Admin User and object collaborators APIs. Use when the user asks to add a role, grant permissions, make a page private, or control who can view or edit an object's entries. Requires feature flag LPD-17564 for per entry object permissions.
-name: manage-roles-permissions
-
----
-
-# Manage Roles and Permissions
-
-Create roles and assign the minimum required permissions for objects, pages, and sites.
-
-## When to Invoke
-
-- "Create a Reader role", "add a role that can only view Books"
-- "Grant edit permissions on this object to Site Members"
-- "Make this page visible only to authenticated users"
-- "Give the Sales role permission to add and update Orders"
-- Called by `liferay-demo-site-initializer` during the roles and ACL phase
+Create roles and assign the minimum required permissions for objects, pages, and sites. In a site initializer, grant through `roles.json` and `resource-permissions.json` instead (`rules/site-initializer-format.md`).
 
 ## Prerequisites
 
-Feature flag `LPD-17564` is required for the object collaborators API (per object definition permissions). Verify via `feature-flags` skill.
+Feature flag `LPD-17564` is required for the object collaborators API (per entry permissions); see `liferay-admin/references/FEATURE_FLAGS_GUIDE.md`.
 
 ## Workflow
 
@@ -75,7 +60,7 @@ curl \
 
 Object level permissions control which roles can create, view, update, or delete entries for that object definition.
 
-> **Verify this endpoint for your version first** (`get-openapi` MCP tool, or `GET /o/object-admin/v1.0/openapi.json`). On current DXP, `permissions` is exposed as a property of the object definition rather than a dedicated `/permissions` subresource — the PUT below may 404. If it does, set object permissions in Control Panel → Objects → [Object] → Permissions.
+> **Verify this endpoint for your version first** (via `liferay-mcp`, or `GET /o/object-admin/v1.0/openapi.json`). On current DXP, `permissions` is exposed as a property of the object definition rather than a dedicated `/permissions` subresource — the PUT below may 404. If it does, set object permissions in Control Panel → Objects → [Object] → Permissions.
 
 ```bash
 curl \
@@ -99,12 +84,14 @@ Common `actionIds` for object definitions:
 | Action ID | Meaning |
 | --- | --- |
 | `ADD_OBJECT_ENTRY` | Create entries |
-| `VIEW` | View the object in site and admin UI |
+| `VIEW` | View entries |
 | `PERMISSIONS` | Manage permissions on this object |
+
+In a resource permission grant these sit on **two different resources** (`ADD_OBJECT_ENTRY` on `com.liferay.object#<id>`, `VIEW` on the entry class name) — see `rules/guest-access.md` → "An Object Has Two Resources".
 
 ### Public Form: Let Guest Create Without Reading
 
-An object registers **two** resource names and the action decides which to grant on — `ADD_OBJECT_ENTRY` is **not** on the `[$OBJECT_DEFINITION_CLASS_NAME:…$]` resource, and granting it there silently does nothing. `rules/guest-access.md` has the table and the `guest-unsupported` set; it is always loaded, so read it there rather than guessing here.
+An object registers **two** resource names and the action decides which to grant on — `ADD_OBJECT_ENTRY` is **not** on the `[$OBJECT_DEFINITION_CLASS_NAME:…$]` resource, and granting it there silently does nothing. `rules/guest-access.md` has the table and the `guest-unsupported` set; read it there rather than guessing here.
 
 For an anonymous registration, enquiry, or application form, grant creation on the private object and viewing only on the public one. In the initializer tree (`resource-permissions.json`, see `rules/site-initializer-format.md` for the `scope` integers):
 
@@ -127,7 +114,7 @@ For an anonymous registration, enquiry, or application form, grant creation on t
 ]
 ```
 
-Do **not** add `VIEW` on the object that receives submissions. Those rows hold whatever the visitor typed — names, emails, addresses — and `VIEW` at company scope publishes all of them to anonymous users. Write only is the correct posture for a public form, and it is why any count or aggregate over that object has to be denormalized onto the public object rather than computed in the browser (see `manage-pages` → "Mapping Limits").
+Do **not** add `VIEW` on the object that receives submissions. Those rows hold whatever the visitor typed — names, emails, addresses — and `VIEW` at company scope publishes all of them to anonymous users. Write only is the correct posture for a public form, and it is why any count or aggregate over that object has to be denormalized onto the public object (an `Aggregation` field) rather than computed in the browser.
 
 ### Grant Permissions on Object Entries (Requires LPD-17564)
 
@@ -224,8 +211,6 @@ When creating user accounts through the Headless Admin User API, explicitly clea
 }
 ```
 
-Include both fields on the create payload where supported. **Caveat:** `agreedToTermsOfUse` and `passwordReset` are not part of the standard headless `UserAccount` DTO on current DXP — verify against the OpenAPI spec (`get-openapi` MCP tool, or `GET /o/headless-admin-user/v1.0/openapi.json`) before relying on them. The reliable way to avoid the first login 403 trap is the preboot bootstrap (`terms.of.use.required=false`, `passwords.default.policy.change.required=false`) covered in `workspace-init`.
+Include both fields on the create payload where supported. **Caveat:** `agreedToTermsOfUse` and `passwordReset` are not part of the standard headless `UserAccount` DTO on current DXP — verify against the OpenAPI spec (via `liferay-mcp`, or `GET /o/headless-admin-user/v1.0/openapi.json`) before relying on them. The reliable way to avoid the first login 403 trap is setting `terms.of.use.required=false` and `passwords.default.policy.change.required=false` in `portal-ext.properties` before the users are created.
 
-## Success Signal
-
-TODO / inferred — verify against a running bundle. The Verify Roles and Permissions step above (role listed; granted `actionIds` present; a user holding only that role is allowed the granted actions and denied the rest) is the observable completion check; confirm on a live bundle.
+Finally, sign in as a user holding only the new role and confirm the granted actions work and the rest are denied.

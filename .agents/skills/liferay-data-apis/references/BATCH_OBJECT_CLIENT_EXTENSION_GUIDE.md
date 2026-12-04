@@ -2,7 +2,7 @@
 
 This document summarizes the verified configuration and folder structure required to successfully initialize Liferay Objects and place them into custom folders using Batch Client Extensions (CX).
 
-Batch CX should not be mixed with Custom Element CX in the same CX project or share the same client-extension.yaml.
+A `batch` project cannot also hold frontend or microservice extensions (`rules/client-extension-types.md`). This is the separate `batch` CET type; a **site initializer** does not read `batch/` files at all (`rules/site-initializer-format.md`).
 
 
 ## 1. Project Structure
@@ -88,7 +88,7 @@ Key requirements:
 - **`className`**: `com.liferay.object.rest.dto.v1_0.ObjectEntry`.
 - **`taskItemDelegateName`**: Must match the **Object Name** (e.g., `C_MyObject`).
 - **`externalReferenceCode`**: Crucial for `UPSERT` strategy to avoid duplicates and for linking to Commerce products.
-- **`values`**: A dictionary containing the actual field names and their values.
+- **`values`**: A dictionary containing the actual field names and their values. Note: `MANAGE_CMS_GUIDE.md` (verified on 2026.q3.1) puts custom fields under **`properties`** instead; check which your release accepts by reading an entry back after the first import.
 
 #### Advanced Mapping Patterns
 - **Relationships (ERC Resolution)**: This is the **preferred method** for portable deployments. You do not need the internal ID. Use the relationship's camelCase name as the key, and an object containing the target `externalReferenceCode`.

@@ -2,8 +2,6 @@
 
 What an anonymous visitor can and cannot read. Every rule here fails **silently** — the page returns 200, the entry saves, nothing appears in the log — and every one of them looks correct to a signed in author, because the author's own session has the access the visitor lacks.
 
-Consulted by `manage-pages`, `manage-objects`, and `manage-roles-permissions`; each holds the procedure, this card holds the fact.
-
 ## A Service Access Policy Gates Every Headless Call Before Permissions Are Consulted
 
 Permissions are the second gate. The first is the **Service Access Policy** (SAP), and it decides whether the Headless endpoint is reachable at all. Every rule below this section is about what a reachable endpoint returns — none of it applies until a policy admits the call.
@@ -53,7 +51,7 @@ An object receiving public submissions holds whatever the visitor typed. Grant `
 
 The consequence is that no *query* over that object is available to the visitor, so never count it in the browser. Put the number on the public object instead.
 
-Reach for an **`Aggregation` field** first: `businessType: Aggregation`, `function: COUNT`, over the relationship. It is computed server side and **ignores entry level permissions**, so a Guest who cannot read a single submission still gets the right count on the parent — verified with an unauthenticated `GET`. Nothing to maintain and no scripting to enable. It serializes as a **string**, so parse before arithmetic. See `skills/manage-objects/SKILL.md`.
+Reach for an **`Aggregation` field** first: `businessType: Aggregation`, `function: COUNT`, over the relationship. It is computed server side and **ignores entry level permissions**, so a Guest who cannot read a single submission still gets the right count on the parent — verified with an unauthenticated `GET`. Nothing to maintain and no scripting to enable. It serializes as a **string**, so parse before arithmetic.
 
 A hand maintained counter kept in sync by an object action is the fallback for a value no aggregate function produces. Check first that object actions of the kind you need can actually be created — Groovy is disabled by default (`rules/object-actions-catalog.md`).
 

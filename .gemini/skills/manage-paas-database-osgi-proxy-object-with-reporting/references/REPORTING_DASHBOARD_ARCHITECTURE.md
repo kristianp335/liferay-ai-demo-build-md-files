@@ -77,7 +77,7 @@ All fragments use `window.dashboardFilters = {}` as a central state manager. Whe
   - **CSV:** Manually generates a comma-separated blob.
   - **PDF:** Dynamically injects `jsPDF` via CDN, builds an `autoTable`, and outputs a blob.
   - **Upload:** Uses a `FormData` object and `Liferay.Util.fetch` to `POST` the generated blob directly to `/o/headless-delivery/v1.0/document-folders/{folderId}/documents`, saving the export natively into Liferay Documents & Media.
-- **API Explorer:** Only visible in Edit Mode (`document.body.classList.contains('is-edit-mode')`). Allows users to browse Liferay objects, select fields, and use an "Apply All" feature to asynchronously inject generated config strings into Liferay's React-based configuration sidebar (using `doc.execCommand('insertText')` and simulated KeyboardEvents to bypass React state batching).
+- **API Explorer:** Only visible in Edit Mode. Detect it with `document.body.classList.contains('has-edit-mode-menu')` (or `layoutMode === 'edit'`), the check every other fragment in this pack uses. Allows users to browse Liferay objects, select fields, and use an "Apply All" feature to asynchronously inject generated config strings into Liferay's React-based configuration sidebar (using `doc.execCommand('insertText')` and simulated KeyboardEvents to bypass React state batching).
 
 ### Dynamic Chart Fragment (ApexCharts)
 - **Aggregation Engine:** Listens to the `dashboard-update` event, fetches the full filtered dataset (`pageSize=1000`), groups by the configured X-Axis, and applies Math (Sum, Average, Count) to the Y-Axis.
