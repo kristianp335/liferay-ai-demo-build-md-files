@@ -5,7 +5,11 @@ description: Expert guidance for building, styling, and configuring Liferay frag
 
 # Liferay UI Fragments
 
-Always read **[LIFERAY_FRAGMENT_DEVELOPMENT_GUIDE.md](references/LIFERAY_FRAGMENT_DEVELOPMENT_GUIDE.md)** before writing a fragment: structure, `fragment.json`, scoping, packaging, and import errors. Then read only what the task needs:
+Always read **[LIFERAY_FRAGMENT_DEVELOPMENT_GUIDE.md](references/LIFERAY_FRAGMENT_DEVELOPMENT_GUIDE.md)** and **[LIFERAY_CORE_STYLEBOOK_CLASSIC_CSS_TOKENS.md](references/LIFERAY_CORE_STYLEBOOK_CLASSIC_CSS_TOKENS.md)** before writing any fragment CSS.
+
+> **Mandatory Style Book Rule:** Never hardcode brand hex colors in fragment CSS or inline brand SVG fills. Always map brand, button, link, text, and surface colors to Liferay Classic Style Book CSS tokens (`var(--primary)`, `var(--secondary)`, `var(--info)`, `var(--btn-primary-background-color)`, `var(--dark)`, `var(--light)`, `var(--white)`, etc.) and never redefine those token variables in fragment CSS. Create/apply (or document) the matching site Style Book so the entire brand can be changed live from Design → Style Books.
+
+Then read only what the task needs:
 
 | Task | Read |
 | --- | --- |
