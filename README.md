@@ -2,7 +2,7 @@
 
 **Shirley** is a specialized AI agent designed for **Liferay Solutions Engineers**. She is an expert architect capable of autonomously building high-impact Liferay demos using Fragments, Client Extensions, Objects, and Commerce APIs.
 
-Running on **Antigravity**, **Gemini CLI**, or **Claude Code**, with a custom **domain-based skill architecture**, Shirley understands the nuances of Liferay DXP development—from core CSS tokens to complex Headless API orchestrations.
+Running on **Antigravity**, **Gemini CLI**, **Claude Code**, or **GitHub Copilot (CLI & VS Code)**, with a custom **domain-based skill architecture**, Shirley understands the nuances of Liferay DXP development—from core CSS tokens to complex Headless API orchestrations.
 
 ---
 
@@ -24,7 +24,7 @@ cp -r path/to/this/repo/.gemini .
 cp path/to/this/repo/WHO_YOU_ARE.md .
 ```
 
-> Using **Antigravity** or **Claude Code** instead? See [Using Shirley with Antigravity](#-using-shirley-with-antigravity) or [Using Shirley with Claude Code](#-using-shirley-with-claude-code).
+> Using **Antigravity**, **Claude Code**, or **GitHub Copilot** instead? See [Using Shirley with Antigravity](#-using-shirley-with-antigravity), [Using Shirley with Claude Code](#-using-shirley-with-claude-code), or [Using Shirley with GitHub Copilot](#-using-shirley-with-github-copilot-cli--vs-code).
 
 ---
 
@@ -120,6 +120,33 @@ cp path/to/this/repo/AGENTS.md .
 ### 2. Configure environment variables & MCP
 
 Set `LIFERAY_MCP_URL` (e.g., `https://<your-domain>/o/mcp`), `LIFERAY_MCP_BASIC_AUTH` (Base64 `username:password`), `GEMINI_API_KEY` (for `generate-images`), and `FIGMA_TOKEN` (for `figma-to-liferay-fragment`) in your environment. You can also place the `liferay-mcp` server definition in `~/.gemini/config/mcp_config.json` if you want it available globally across all workspaces.
+
+---
+
+## ✈️ Using Shirley with GitHub Copilot (CLI & VS Code)
+
+Shirley works natively with **GitHub Copilot CLI** (`copilot`) and **VS Code GitHub Copilot (Agent Mode)** via the open `AGENTS.md` and `SKILL.md` standards — reusing the exact same `.agents/skills/` and `AGENTS.md` files as Antigravity.
+
+### 1. Copy the Copilot & Agent files into your workspace
+
+```bash
+# In your workspace root
+cp -r path/to/this/repo/.agents .
+cp path/to/this/repo/AGENTS.md .
+cp -r path/to/this/repo/.copilot .
+cp -r path/to/this/repo/.vscode .
+```
+
+| File | Used by | What it does |
+| :--- | :--- | :--- |
+| `AGENTS.md` | Copilot CLI & VS Code Copilot | Shirley's persona, preferences, and Liferay execution rules |
+| `.agents/skills/` | Copilot CLI & VS Code Copilot | Auto-discovered `SKILL.md` skills and reference guides |
+| `.copilot/mcp-config.json` | GitHub Copilot CLI | Registers `liferay-mcp` (copy to `~/.copilot/mcp-config.json` for global CLI use) |
+| `.vscode/mcp.json` | VS Code GitHub Copilot | Registers `liferay-mcp` automatically for the workspace |
+
+### 2. Set your environment variables
+
+Set `LIFERAY_MCP_URL`, `LIFERAY_MCP_BASIC_AUTH`, `GEMINI_API_KEY` (for `generate-images`), and `FIGMA_TOKEN` (for `figma-to-liferay-fragment`) as system environment variables, just like in the Claude Code setup above.
 
 ---
 

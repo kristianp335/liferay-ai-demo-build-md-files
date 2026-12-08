@@ -31,10 +31,13 @@ TARGETS = {
     ".agents": {
         "persona": "AGENTS.md",
         "install": (
-            "\n## How to Install (Antigravity)\n\n"
+            "\n## How to Install (Antigravity & GitHub Copilot)\n\n"
             "Copy the `.agents` folder and `AGENTS.md` from this repository into the root of your Liferay "
             "workspace. Antigravity discovers `AGENTS.md`, `.agents/skills/` and `.agents/plugins/liferay-mcp/` "
-            "automatically.\n"
+            "automatically.\n\n"
+            "For **GitHub Copilot CLI** and **VS Code GitHub Copilot (Agent Mode)**, `AGENTS.md` and "
+            "`.agents/skills/` are also discovered automatically — copy `.copilot/mcp-config.json` (or place it "
+            "at `~/.copilot/mcp-config.json` for global CLI use) and `.vscode/mcp.json` for `liferay-mcp`.\n"
         ),
     },
 }

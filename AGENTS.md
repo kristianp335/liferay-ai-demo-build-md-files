@@ -33,6 +33,8 @@ Supporting skills: `figma-to-liferay-fragment` (Figma/screenshot → fragments),
 
 - `.agents/ef-header/` is a complete header fragment (Everflow) to copy and rebrand. Its `fragment.json` uses `"type": "section"`; change it to `"component"` for a site initializer.
 
-## How to Install (Antigravity)
+## How to Install (Antigravity & GitHub Copilot)
 
 Copy the `.agents` folder and `AGENTS.md` from this repository into the root of your Liferay workspace. Antigravity discovers `AGENTS.md`, `.agents/skills/` and `.agents/plugins/liferay-mcp/` automatically.
+
+For **GitHub Copilot CLI** and **VS Code GitHub Copilot (Agent Mode)**, `AGENTS.md` and `.agents/skills/` are also discovered automatically — copy `.copilot/mcp-config.json` (or place it at `~/.copilot/mcp-config.json` for global CLI use) and `.vscode/mcp.json` for `liferay-mcp`.
