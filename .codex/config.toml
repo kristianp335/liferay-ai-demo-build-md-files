@@ -1,0 +1,27 @@
+# OpenAI Codex CLI / IDE configuration for Shirley (Liferay Demo Specialist)
+#
+# Codex automatically discovers root AGENTS.md and .agents/skills/ in this workspace.
+# Place this file at .codex/config.toml in your Liferay workspace root (or merge into ~/.codex/config.toml).
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+# Allow outbound network access inside the workspace-write sandbox so Shirley can
+# reach your Liferay DXP / Liferay Cloud instance, npm/Gradle, and image APIs.
+[sandbox_workspace_write]
+network_access = true
+
+# Liferay MCP Server (Streamable HTTP)
+# Set these environment variables before starting `codex`:
+#   1. Replace `url` below with your Liferay instance MCP URL (e.g. https://<your-domain>/o/mcp),
+#      or override at launch: codex -c 'mcp_servers.liferay-mcp.url="https://<your-domain>/o/mcp"'
+#   2. Export LIFERAY_MCP_AUTH_HEADER="Basic <base64(username:password)>"
+[mcp_servers.liferay-mcp]
+url = "http://localhost:8080/o/mcp"
+env_http_headers = { "Authorization" = "LIFERAY_MCP_AUTH_HEADER" }
+
+# Playwright MCP Server (optional browser automation for inspecting retail sites
+# and importing fragments / Style Books in Liferay UI — uncomment to enable):
+# [mcp_servers.playwright]
+# command = "npx"
+# args = ["@playwright/mcp@latest"]

@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "liferay-mcp": {
+      "type": "http",
+      "url": "${env:LIFERAY_MCP_URL}",
+      "headers": {
+        "Authorization": "Basic ${env:LIFERAY_MCP_BASIC_AUTH}"
+      }
+    }
+  }
+}

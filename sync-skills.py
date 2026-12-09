@@ -1,4 +1,4 @@
-"""Rebuild the Gemini CLI (.gemini) and Antigravity (.agents) copies from the Claude Code copy (.claude).
+"""Rebuild the Gemini CLI (.gemini) and Antigravity / Copilot / Codex (.agents) copies from the Claude Code copy (.claude).
 
 Edit only .claude/skills/, .claude/ef-header/ and .claude/CLAUDE.md, then run:
 
@@ -6,7 +6,7 @@ Edit only .claude/skills/, .claude/ef-header/ and .claude/CLAUDE.md, then run:
     python sync-skills.py --check  # report drift, change nothing (exit 1 if out of date)
 
 Kept per tool and never overwritten: figma-to-liferay-fragment/README.md (its setup steps
-differ per tool), .gemini/settings.json and .agents/plugins/.
+differ per tool), .gemini/settings.json, .agents/plugins/ and .codex/config.toml.
 """
 
 import pathlib
@@ -31,13 +31,16 @@ TARGETS = {
     ".agents": {
         "persona": "AGENTS.md",
         "install": (
-            "\n## How to Install (Antigravity & GitHub Copilot)\n\n"
+            "\n## How to Install (Antigravity, GitHub Copilot & OpenAI Codex)\n\n"
             "Copy the `.agents` folder and `AGENTS.md` from this repository into the root of your Liferay "
             "workspace. Antigravity discovers `AGENTS.md`, `.agents/skills/` and `.agents/plugins/liferay-mcp/` "
             "automatically.\n\n"
             "For **GitHub Copilot CLI** and **VS Code GitHub Copilot (Agent Mode)**, `AGENTS.md` and "
             "`.agents/skills/` are also discovered automatically — copy `.copilot/mcp-config.json` (or place it "
-            "at `~/.copilot/mcp-config.json` for global CLI use) and `.vscode/mcp.json` for `liferay-mcp`.\n"
+            "at `~/.copilot/mcp-config.json` for global CLI use) and `.vscode/mcp.json` for `liferay-mcp`.\n\n"
+            "For **OpenAI Codex (CLI & IDE)**, `AGENTS.md` and `.agents/skills/` are also discovered automatically "
+            "— copy `.codex/config.toml` into your workspace root (or merge into `~/.codex/config.toml`) to enable "
+            "workspace network access, `liferay-mcp` (via `LIFERAY_MCP_AUTH_HEADER`), and optional Playwright MCP.\n"
         ),
     },
 }
@@ -45,7 +48,11 @@ TARGETS = {
 
 def convert(text, tool):
     text = text.replace(".claude/", f"{tool}/").replace("`.claude`", f"`{tool}`")
-    text = text.replace("`WebFetch`", "`web_fetch`").replace(CLAUDE_ONLY, "")
+    if tool == ".agents":
+        text = text.replace(" (`WebFetch`)", "").replace("`WebFetch`", "an HTTP fetch")
+    else:
+        text = text.replace("`WebFetch`", "`web_fetch`")
+    text = text.replace(CLAUDE_ONLY, "")
     return text
 
 

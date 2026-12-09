@@ -2,7 +2,7 @@
 
 **Shirley** is a specialized AI agent designed for **Liferay Solutions Engineers**. She is an expert architect capable of autonomously building high-impact Liferay demos using Fragments, Client Extensions, Objects, and Commerce APIs.
 
-Running on **Antigravity**, **Gemini CLI**, **Claude Code**, or **GitHub Copilot (CLI & VS Code)**, with a custom **domain-based skill architecture**, Shirley understands the nuances of Liferay DXP development—from core CSS tokens to complex Headless API orchestrations.
+Running on **Antigravity**, **Gemini CLI**, **Claude Code**, **GitHub Copilot (CLI & VS Code)**, or **OpenAI Codex (CLI & IDE)**, with a custom **domain-based skill architecture**, Shirley understands the nuances of Liferay DXP development—from core CSS tokens to complex Headless API orchestrations.
 
 ---
 
@@ -24,7 +24,7 @@ cp -r path/to/this/repo/.gemini .
 cp path/to/this/repo/WHO_YOU_ARE.md .
 ```
 
-> Using **Antigravity**, **Claude Code**, or **GitHub Copilot** instead? See [Using Shirley with Antigravity](#-using-shirley-with-antigravity), [Using Shirley with Claude Code](#-using-shirley-with-claude-code), or [Using Shirley with GitHub Copilot](#-using-shirley-with-github-copilot-cli--vs-code).
+> Using **Antigravity**, **Claude Code**, **GitHub Copilot**, or **OpenAI Codex** instead? See [Using Shirley with Antigravity](#-using-shirley-with-antigravity), [Using Shirley with GitHub Copilot](#-using-shirley-with-github-copilot-cli--vs-code), [Using Shirley with OpenAI Codex](#-using-shirley-with-openai-codex-cli--ide), or [Using Shirley with Claude Code](#-using-shirley-with-claude-code).
 
 ---
 
@@ -150,6 +150,44 @@ Set `LIFERAY_MCP_URL`, `LIFERAY_MCP_BASIC_AUTH`, `GEMINI_API_KEY` (for `generate
 
 ---
 
+## ⚡ Using Shirley with OpenAI Codex (CLI & IDE)
+
+Shirley works natively with **OpenAI Codex** (`codex` CLI and Codex IDE) via the open `AGENTS.md` and `SKILL.md` standards — reusing the exact same `.agents/skills/` and `AGENTS.md` files as Antigravity and GitHub Copilot.
+
+### 1. Copy the Codex & Agent files into your workspace
+
+```bash
+# In your workspace root
+cp -r path/to/this/repo/.agents .
+cp path/to/this/repo/AGENTS.md .
+cp -r path/to/this/repo/.codex .
+```
+
+| File | What it does |
+| :--- | :--- |
+| `AGENTS.md` | Shirley's persona, preferences, and Liferay execution rules (loaded automatically by Codex) |
+| `.agents/skills/` | Auto-discovered `SKILL.md` skills and reference guides |
+| `.codex/config.toml` | Configures workspace network access, `liferay-mcp` (Streamable HTTP), and optional Playwright MCP |
+
+### 2. Configure MCP & environment variables
+
+1. Update `url` in `.codex/config.toml` to your Liferay MCP endpoint (e.g., `https://<your-domain>/o/mcp`), or override it at launch:
+   ```bash
+   codex -c 'mcp_servers.liferay-mcp.url="https://<your-domain>/o/mcp"'
+   ```
+2. Export `LIFERAY_MCP_AUTH_HEADER` with the full Basic auth header value (Codex's `env_http_headers` sends the variable's value verbatim):
+   ```bash
+   export LIFERAY_MCP_AUTH_HEADER="Basic <base64(username:password)>"
+   ```
+3. For the `generate-images` skill, set either `GEMINI_API_KEY` (primary, `gemini-3.1-flash-image`) or `OPENAI_API_KEY` (automatic fallback using `gpt-image-1`). Set `FIGMA_TOKEN` if using `figma-to-liferay-fragment`.
+
+### 3. Optional: Browser automation & Sandbox notes
+
+- **Browser automation:** Codex CLI has no built-in browser subagent. Uncomment the `[mcp_servers.playwright]` block in `.codex/config.toml` (or use the `playwright-scraper` skill) so Shirley can inspect live retail sites and import fragments/Style Books in Liferay's UI.
+- **Local CLI vs. Codex Cloud:** `.codex/config.toml` enables `network_access = true` under `[sandbox_workspace_write]` so local Codex CLI can talk to Liferay Cloud and external APIs. In **Codex Cloud** containers, network access is typically limited to the setup script — use local Codex CLI for live Liferay API/browser tasks.
+
+---
+
 ## 🤖 Using Shirley with Claude Code
 
 Shirley also runs on [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). The repo carries a parallel setup for it, so you can use whichever CLI you prefer in the same workspace. The Gemini files are untouched and keep working.
@@ -234,7 +272,7 @@ python sync-skills.py          # rewrites .gemini/skills, .agents/skills, WHO_YO
 python sync-skills.py --check  # reports drift without changing anything
 ```
 
-The script swaps the `.claude/` paths and the `WebFetch` tool name for each tool. It leaves alone the per-tool files: the Figma skill's `README.md`, `.gemini/settings.json` and `.agents/plugins/`.
+The script swaps the `.claude/` paths and tool-specific references for each harness. It leaves alone the per-tool files: the Figma skill's `README.md`, `.gemini/settings.json`, `.agents/plugins/` and `.codex/config.toml`.
 
 ---
 
@@ -243,9 +281,9 @@ The script swaps the `.claude/` paths and the `WebFetch` tool name for each tool
 Shirley uses the [generate-images](./.gemini/skills/generate-images/SKILL.md) skill to create professional-grade assets (Hero backgrounds, product thumbnails, avatars) so your demos never look like "empty templates."
 
 ### How the Key Works:
-1.  **API Key**: This skill requires a Google API Key with access to the **Gemini Flash 3.1** model.
-2.  **Environment Variable**: Store your key in your system's environment variables as `GEMINI_API_KEY` (this exact name; the script doesn't check any other).
-3.  **Automatic Detection**: Shirley's Python scripts are configured to automatically pick up this key from your environment to securely generate thumbnails for new Fragments.
+1.  **Primary (Google Gemini):** Store a Google API key with access to **Gemini Flash 3.1** as `GEMINI_API_KEY` in your system environment variables.
+2.  **Fallback (OpenAI — ideal for Codex):** If `GEMINI_API_KEY` is not set and `OPENAI_API_KEY` is present, Shirley falls back to OpenAI's **`gpt-image-1`** endpoint (see [OPENAI_IMAGE_GUIDE.md](./.agents/skills/generate-images/references/OPENAI_IMAGE_GUIDE.md)).
+3.  **Automatic Detection**: Shirley's Python templates pick up the key from your environment automatically without hardcoding secrets.
 
 ---
 

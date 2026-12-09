@@ -1,6 +1,6 @@
 # Rendered DOM Capture with Playwright
 
-A plain web fetch (`web_fetch`) does not run JavaScript, so on modern sites it returns a skeleton. Use a headless browser to capture the rendered DOM before analysing a site for fragments.
+A plain web fetch does not run JavaScript, so on modern sites it returns a skeleton. Use a headless browser to capture the rendered DOM before analysing a site for fragments.
 
 ## Install
 
