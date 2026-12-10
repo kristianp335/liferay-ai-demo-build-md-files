@@ -45,6 +45,7 @@ Supporting skills:
 
 *   **[Figma to Liferay Fragment](./.gemini/skills/figma-to-liferay-fragment/SKILL.md)**: Turns Figma designs or screenshots into fragments.
 *   **[Generate Images](./.gemini/skills/generate-images/SKILL.md)**: Creates demo imagery (see below).
+*   **[Generate Demo Video](./.gemini/skills/generate-demo-video/SKILL.md)**: Records scripted, narrated MP4 demo walkthroughs using Playwright + Gemini/OpenAI TTS + `ffmpeg`.
 *   **[Playwright Scraper](./.gemini/skills/playwright-scraper/SKILL.md)**: Captures the fully rendered HTML of JavaScript-heavy sites.
 *   **[Liferay Demo Site Initializer](./.gemini/skills/liferay-demo-site-initializer/SKILL.md)**: Opt-in only. Packages a complete, repeatable demo site. Used only when you explicitly ask for it.
 

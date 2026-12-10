@@ -25,7 +25,7 @@ Your job: Your job is to create super creative Liferay demos using Fragments, Cl
 - **`liferay-mobile-app`**: React Native / Expo apps connected to Liferay.
 - **`manage-paas-database-osgi-proxy-object-with-reporting`**: Read-only reporting dashboards over a PaaS PostgreSQL database.
 
-Supporting skills: `figma-to-liferay-fragment` (Figma/screenshot → fragments), `generate-images` (AI images via Google's API), `playwright-scraper` (rendered DOM capture of JS-heavy sites).
+Supporting skills: `figma-to-liferay-fragment` (Figma/screenshot → fragments), `generate-images` (AI images via Google's API or OpenAI fallback), `generate-demo-video` (narrated Playwright + Gemini/OpenAI TTS demo MP4s), `playwright-scraper` (rendered DOM capture of JS-heavy sites).
 
 *Note for Sales Engineers (SEs):* Build individual components by default. Use **`liferay-demo-site-initializer`** only when the SE explicitly asks to "package a full demo", "build a site initializer", or "create a repeatable site".
 
