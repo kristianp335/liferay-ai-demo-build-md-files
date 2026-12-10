@@ -59,7 +59,7 @@ These CETs expose an HTTP endpoint that Liferay calls inbound. They require an `
 | --- | --- | --- | --- |
 | `objectAction` | Handler called when an object action fires | `oAuth2ApplicationExternalReferenceCode`, `resourcePath` | Yes — `Liferay.Headless.Object.everything` |
 | `objectValidationRule` | Server side validation for object entries | `oAuth2ApplicationExternalReferenceCode`, `resourcePath` | Yes — `Liferay.Headless.Object.everything` |
-| `objectEntryManager` | Full storage backend for an `ext-Service` object | `objectDefinitionRestContextPath`, `oAuth2ApplicationExternalReferenceCode`, `resourcePath` | Yes — `Liferay.Headless.Object.everything` |
+| `objectEntryManager` | Full storage backend for a proxy object (`storageType: function#<cet-key>`, requires `LPS-135430`) | `oAuth2ApplicationExternalReferenceCode`, `resourcePath` | Yes — `Liferay.Headless.Object.everything` |
 | `workflowAction` | Handler called at a Kaleo workflow action node | `oAuth2ApplicationExternalReferenceCode`, `resourcePath` | Yes — `Liferay.Headless.Admin.Workflow.everything` |
 | `notificationType` | Custom notification channel (e.g. SMS, push) | `oAuth2ApplicationExternalReferenceCode`, `resourcePath` | Yes — `Liferay.Headless.Object.everything` |
 | `captcha` | Custom CAPTCHA provider | `resourcePath` | No |

@@ -18,6 +18,7 @@ Defaults change between quarterly releases. Reverify against the running portal 
 | `LPD-74328` | off | beta | Page element / page-specification creation and update (headless-admin-site) | page APIs, site initializer builds | `LPD-35443` |
 | `LPD-17564` | off | release | Object collaborators API (per entry permissions) | object permissions | none |
 | `LPD-52006` | off | beta | Object entry folders (nested folder structure) | objects | `LPD-17564` |
+| `LPS-135430` | off | beta | External/custom object `storageType` (e.g. `function#<cet-key>`, `salesforce`); without it, creating the object fails with `400 ObjectDefinitionStorageTypeException` | Proxy objects (`objectEntryManager`) | none |
 | `LPS-164563` | off | — | Data Set admin API (`/o/data-set-admin/...`); note the `LPS` prefix | Data Sets | none |
 | `LPD-32867` | off | beta | Content provider integration for dynamic content sets (headless-delivery) | (informational) | none |
 | `LPD-36010` | on | deprecation | Legacy object behavior toggle | (informational) | none |

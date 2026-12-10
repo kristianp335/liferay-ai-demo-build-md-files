@@ -8,7 +8,7 @@ The Object Entry Manager pattern lets Liferay Objects delegate storage and retri
 Browser / Portal UI
         │
         ▼
-Liferay Object (storageType: ext-Service)
+Liferay Object (storageType: function#<cet-key>)
         │  delegates CRUD
         ▼
 objectEntryManager CET  ←→  External REST API / DB
@@ -24,31 +24,15 @@ The CET implements an HTTP server that handles five operations Liferay calls:
 | Delete entry | `DELETE /<id>` |
 | List entries (paged) | `GET /` with `?page=&pageSize=&filter=` |
 
+## Prerequisite: Feature Flag `LPS-135430`
+
+Every non-blank `storageType` (including `function#<cet-key>` and `salesforce`) requires feature flag **`LPS-135430`** (`rules/feature-flags-catalog.md`). Without it, creating the object definition fails with `400 ObjectDefinitionStorageTypeException`.
+
 ## Workflow
 
-### Define the Object With `ext-Service` Storage
+### 1. Scaffold and Deploy the `objectEntryManager` CET
 
-```bash
-curl \
-	--data '{
-		"label": {"en_US": "<Label>"},
-		"name": "<Name>",
-		"pluralLabel": {"en_US": "<PluralLabel>"},
-		"scope": "company",
-		"storageType": "salesforce"
-	}' \
-	--header "Content-Type: application/json" \
-	--request POST \
-	--silent \
-	--url "http://localhost:${PORT}/o/object-admin/v1.0/object-definitions" \
-	--user "test@liferay.com:test"
-```
-
-The example above uses `"storageType": "salesforce"` (native Salesforce integration). For the custom CET pattern use `"storageType": "ext-Service"` and continue below.
-
-### Scaffold the `objectEntryManager` CET
-
-The CET is a microservice that Liferay calls inbound, so it is a `microservice` project with an `oAuthApplicationUserAgent` companion (`rules/client-extension-types.md`, `liferay-server-cx`). Required fields per the type card:
+The CET is a microservice that Liferay calls inbound, so it is a `microservice` project with an `oAuthApplicationUserAgent` companion (`rules/client-extension-types.md`, `liferay-server-cx`). The `objectEntryManager` entry only reads `oAuth2ApplicationExternalReferenceCode` and `resourcePath` (do **not** add `objectDefinitionRestContextPath` — nothing reads it):
 
 ```yaml
 <workspace-id>-oauth:
@@ -62,13 +46,33 @@ The CET is a microservice that Liferay calls inbound, so it is a `microservice` 
 <workspace-id>-entry-manager:
   name: <Name> Entry Manager
   oAuth2ApplicationExternalReferenceCode: <workspace-id>-oauth
-  objectDefinitionRestContextPath: /o/c/<pluralLabel>
   resourcePath: /<path>
   type: objectEntryManager
 ```
 
-- `objectDefinitionRestContextPath` must match the published object's REST path exactly.
 - In Docker, the service address is usually `host.docker.internal:<port>`.
+- Note the CET key (`<workspace-id>-entry-manager`) — you reference it as `"storageType": "function#<cet-key>"` when creating the object definition below.
+
+### 2. Define the Object With `function#<cet-key>` Storage
+
+```bash
+curl \
+	--data '{
+		"label": {"en_US": "<Label>"},
+		"name": "<Name>",
+		"pluralLabel": {"en_US": "<PluralLabel>"},
+		"scope": "company",
+		"storageType": "function#<workspace-id>-entry-manager"
+	}' \
+	--header "Content-Type: application/json" \
+	--request POST \
+	--silent \
+	--url "http://localhost:${PORT}/o/object-admin/v1.0/object-definitions" \
+	--user "test@liferay.com:test"
+```
+
+- There is **no** `ext-Service` storage type. Custom `objectEntryManager` CETs are always referenced as `"storageType": "function#<cet-key>"` (native Salesforce integration uses `"storageType": "salesforce"`).
+- Deploy the `objectEntryManager` CET before publishing the object so Liferay can resolve `function#<cet-key>`.
 
 ### Implement the Microservice
 
@@ -131,5 +135,6 @@ Check the microservice logs to confirm Liferay forwarded the calls. If entries a
 | --- | --- |
 | 500 on entry creation | Microservice unreachable at `.serviceAddress`; check network and port |
 | 401 from microservice | Token validation failing in the microservice |
-| CET not linked to object | `objectDefinitionRestContextPath` must match exactly; redeploy after fix |
+| 400 `ObjectDefinitionStorageTypeException` on object create | Enable feature flag `LPS-135430` (required for any non-blank `storageType`) and restart if needed |
+| CET not linked to object | Object definition must use `"storageType": "function#<cet-key>"` matching the deployed `objectEntryManager` CET key |
 | Empty list from Liferay | Microservice returns nonenvelope JSON; wrap in the Headless page envelope |
