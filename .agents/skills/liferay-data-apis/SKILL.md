@@ -15,8 +15,8 @@ Base paths, flags and scopes for every module are in `liferay-shared/rules/headl
 | Commerce products, options, SKUs, specifications, images | [LIFERAY_COMMERCE_API_GUIDE.md](references/LIFERAY_COMMERCE_API_GUIDE.md) |
 | Roles and permissions | [ROLES_PERMISSIONS_GUIDE.md](references/ROLES_PERMISSIONS_GUIDE.md) (+ `liferay-shared/rules/guest-access.md` for public pages) |
 | Tables, lists and card grids of entries | [MANAGE_DATA_SETS_GUIDE.md](references/MANAGE_DATA_SETS_GUIDE.md) |
-| CMS Spaces, structures, repeatable groups, entries, documents, vocabularies | [MANAGE_CMS_GUIDE.md](references/MANAGE_CMS_GUIDE.md) |
-| CMP campaigns, tasks, content links, personas and content coverage | [MANAGE_CMP_CAMPAIGNS_GUIDE.md](references/MANAGE_CMP_CAMPAIGNS_GUIDE.md) |
+| CMS Spaces, structures, entries, documents | [MANAGE_CMS_GUIDE.md](references/MANAGE_CMS_GUIDE.md) |
+| CMP campaigns and tasks | [MANAGE_CMP_CAMPAIGNS_GUIDE.md](references/MANAGE_CMP_CAMPAIGNS_GUIDE.md) |
 | Objects backed by an external system | [EXTERNAL_DATA_INTEGRATION_GUIDE.md](references/EXTERNAL_DATA_INTEGRATION_GUIDE.md) |
 
 When `liferay-mcp` is connected, confirm endpoints and payloads against the live instance before writing scripts.

@@ -9,7 +9,7 @@ The CMS product is an editorial layer **on top of Objects**, not a separate engi
 | Content Entry | An Object Entry, scoped to the Space's own group |
 | Folder (the CMS left-hand tree) | An Object Entry Folder, via `headless-object` |
 
-Everything below was verified live on 2026.q3.2 (2026-09-29) unless marked otherwise. The CMS module needs no feature flag from 2026.Q3; on 2026.Q1 and 2026.Q2 its APIs need `LPD-17564` (`liferay-admin/references/FEATURE_FLAGS_GUIDE.md`). Sections marked *2026.Q4* were verified by writing a Space, five structures (two with repeatable groups), files and entries on a local 2026.Q4.0 bundle (2026-11-18).
+Everything below was verified live on 2026.q3.2 (2026-09-29) unless marked otherwise. The CMS module needs no feature flag there.
 
 ## Modeling Decision
 
@@ -29,10 +29,7 @@ Quick test: if an author would open it in an editor, leave mid-edit, and publish
 | --- | --- |
 | `L_CMS_CONTENT_STRUCTURES` | Object folder for authored structures. Built-ins in it: `L_CMS_BASIC_WEB_CONTENT`, `L_CMS_BLOG` |
 | `L_CMS_FILE_TYPES` | Object folder for file-backed structures. Built-ins in it: `L_CMS_BASIC_DOCUMENT`, `L_CMS_EXTERNAL_VIDEO` |
-| `L_CMS_STRUCTURE_REPEATABLE_GROUPS` | Object folder for repeatable groups (see "Repeatable Groups" below). Empty until you add one |
-| `L_CMS_CONTENT_SETTINGS` | System object folder of the CMS |
-| `L_CMP_PROJECT_MANAGEMENT_DEFINITIONS` | Object folder of the CMP definitions (`MANAGE_CMP_CAMPAIGNS_GUIDE.md`) |
-| `L_CMS` | ERC of the internal **CMS site**, which holds the vocabularies the CMS uses (step 7) |
+| `L_CMS_STRUCTURE_REPEATABLE_GROUPS` | Object folder, empty on 2026.q3.2 |
 | `L_CONTENTS`, `L_FILES` | The two root **entry** folders of every Space (the "Contents" and "Files" sections) |
 
 ## Workflow
@@ -57,7 +54,6 @@ curl \
 - **The ERC works in paths** (`/asset-libraries/<space-erc>`).
 - **A repeated POST with the same ERC returns `400 "This external reference code is already in use."`** — it is not an upsert. The list filter `type eq 'Space'` works; a filter on `externalReferenceCode` returns `400 InvalidFilterException`.
 - **`PUT /asset-libraries/<erc>` creates a missing Space or classic library** with that ERC and the body's `type` (`Space`, `AssetLibrary`). **But never PUT an existing one.** Without `settings` the repeat PUT is a `500` (NPE at `AssetLibraryResourceImpl:374`: the update path merges `_putUnicodeProperties(null)`). With `"settings": {}` it answers `200` and **rewrites every setting from defaults**, so `useCustomLanguages` flips from `true` to `false`. So a script GETs by ERC, PUTs only on a `404`, and leaves an existing one alone. Verified on 2026.q3.5.
-- **Asset library `type` values** seen on 2026.Q3.1: `Space` (CMS), `AssetLibrary` (classic), `Project` (one per CMP project) and `DesignLibrary`. The default `AssetLibrary` is not a CMS Space.
 - **`settings` is optional.** Defaults are returned (`logoColor: "outline-0"`, `trashEnabled`, `sharingEnabled`, …), and `logoColor` values such as `outline-3` round trip.
 
 ### 2. Connect the Space to Each Site That Renders Its Content
@@ -114,10 +110,7 @@ The same `POST /o/object-admin/v1.0/object-definitions` as any object, with `"sc
 - **`status: {"code": 0}` in the body publishes it at once** (`approved`, no publish call).
 - **`restContextPath` is `/o/c/<name lowercased + "es">`** (`ZzTestNews` → `/o/c/zztestnewses`). Read it from the response rather than guessing.
 - **Name the display-title field literally `title`**, and point `titleObjectFieldName` at it. With any other name, the CMS content browser shows every entry as "Untitled Asset", although the entry, its GET, and its friendly URL are correct (verified 2026.q3.2). `title` is not a reserved name; `system: false` is also accepted.
-- **The API never creates the `title` field.** A structure created through `object-admin` without it, even with `titleObjectFieldName: "title"`, names a field that does not exist, and every entry reads back without a title (*2026.Q4*). Always send it in `objectFields` as above. Map the name field of a migrated structure (`name`, `titol`, …) to `title`; never add a second field for the same purpose.
-- **Send `title` and `title_i18n` on every entry write**, the default locale in `title` and each translation in `title_i18n`. Without them the asset shows as blank or `None` in the CMS.
 - **Give every field its own ERC**, so a repeated batch or scripted write can upsert it.
-- **Publishing later.** Without `status`, the definition is created as a draft; publish it with `POST /o/object-admin/v1.0/object-definitions/<id>/publish`. Repeatable-group relationships must be created in that draft state (see "Repeatable Groups").
 
 #### Custom File Types (Verified on 2026.q3.5)
 
@@ -140,31 +133,7 @@ A file type is a structure in **`L_CMS_FILE_TYPES`** instead of `L_CMS_CONTENT_S
 | neither | `404` | `404` |
 
 - **Only Asset Library ERCs are valid** in `acceptedGroupExternalReferenceCodes`. Adding a Site's ERC returns `400 "The value <groupId> of setting \"acceptedGroupIds\" is invalid for object definition …"`. This setting is **not** how content reaches a Site — `connected-sites` is (step 2).
-- **A `PATCH` of the definition replaces the whole `objectDefinitionSettings` list.** A PATCH that sends a partial list, or (as seen) one carrying only `titleObjectFieldName`, can drop `acceptAllGroups` or `acceptedGroupExternalReferenceCodes`. From then on every entry write in the Space answers a bare `404`, while reads still work. Read the current settings, merge, and send the full list. `visible` and `sitemapable`, which the system structures carry, are refused on a custom definition; `domain: space` is accepted (*2026.Q4*).
 - **Deleting the last accepted Space silently rewrites the setting to `acceptAllGroups: true`.** From then on the structure accepts entries in **any** Space, including ones never authorized. Deleting one of several accepted Spaces just shrinks the list. After deleting a Space, re-read and re-restrict every structure it accepted. Prefer an explicit `acceptedGroupExternalReferenceCodes` list over `acceptAllGroups` wherever the Spaces are known.
-
-#### Repeatable Groups (Verified on 2026.Q4)
-
-A block of fields that repeats inside one content item (the formats of a publication, related links, the repeatable fieldsets of a migrated Web Content structure) is a **repeatable group**:
-
-- **Define the group** as its own object definition in the folder `L_CMS_STRUCTURE_REPEATABLE_GROUPS`, with `"scope": "depot"`, the same accepted-Spaces setting as its structure, and its own localized `title` field.
-- **Attach it from the structure** with a relationship on the parent: `"type": "oneToMany"`, **`"edge": true`**, `"deletionType": "cascade"`. Create it while both definitions are drafts, then publish both. Liferay then adds `rootObjectDefinitionExternalReferenceCodes` (the structure's ERC) to the settings and, on the group, `allowStandaloneObjectEntry: true`; both definitions read back with `rootObjectDefinitionExternalReferenceCode`.
-- **Create the item and its groups in one call.** `POST /o/c/<structurePlural>/scopes/<space>` with the relationship name as an array creates the children, linked:
-
-  ```json
-  {
-  	"formats": [
-  		{"file": 39584, "formatType": {"key": "pdf"}, "title": "Full guide (PDF)"},
-  		{"externalUrl": "https://…", "formatType": {"key": "web"}, "title": "Web version"}
-  	],
-  	"title": "Metropolitan mobility guide"
-  }
-  ```
-
-  Read them back with `nestedFields=formats&nestedFieldsDepth=1` on the parent. This works only for edge relationships.
-- **Do not give new children an `externalReferenceCode` in that body.** With an ERC on each new child, the whole create answered a bare `404`; without, the same body worked. The likely reading, not confirmed in source, is that a nested ERC is looked up as an existing child to link.
-- **A `PUT` of the item with a nested array answered `404`** after its children had been created without ERCs. A `PUT` or `PATCH` of the item without the nested arrays works. For seed data, delete the item (the `cascade` removes its children) and create it again. Editing one child in place was not tested.
-- **Each published structure and group gets its own `liferay-mcp` tool set**, `c-<plural>`, with `postScopeScopeKey`, `getScopeScopeKeyByExternalReferenceCode`, `putScopeScopeKeyByExternalReferenceCode` and `deleteScopeScopeKeyByExternalReferenceCode`. Only the multipart upload of a raw file needs plain REST.
 
 ### 4. Create Folders
 
@@ -201,9 +170,6 @@ Placement and files:
 
 - **Folder:** set `objectEntryFolderId` or `objectEntryFolderExternalReferenceCode` (prefer the ERC, which is portable). Without either, the entry goes to `L_CONTENTS`.
 - **Attachment by URL:** `"<field>": {"fileURL": "https://…", "name": "x.png"}` creates the file on the entry. It is **not** a Basic Document, even with `fileSource: "userComputerToCMSBasicDocument"`, and the `fileURL` read back is only the portal root; use `link.href`.
-
-- **Draft:** `"status": {"code": 2}` in the create body stores the entry as a draft (verified on 2026.Q4.1, on a custom structure and on `L_CMS_BASIC_WEB_CONTENT`). A collection on a live page does not show it, while an approved entry in a Space the page lists appears at once.
-- **Categories:** `taxonomyCategoryIds` takes categories from the CMS site's vocabularies (step 7). On a `PATCH` it replaces the list.
 
 **Writing localized fields.** On a CMS structure, `PATCH` ignores the flat form of **every** localized field (`{"title": …}`, `{"summary": …}`): it returns `200` and writes nothing. Always `PATCH` `<field>_i18n`. `POST` and `PUT` accept the flat form. Two more differences:
 
@@ -257,34 +223,6 @@ curl \
 
 - **Sign in once instead of sending Basic auth.** Basic auth checks the password on every request, about 1.4 s each, against 5 ms for a signed-in session. Several hundred calls (compare, write, read back, and grant, per item) take minutes instead of seconds. Sign in with `POST /c/portal/login` (`login`, `password`, `p_auth` from the page's `authToken`), re-read the token, and send it as `x-csrf-token`. Note that each sign-in updates the user's `logindate`.
 - **Dozens of PDFs at once can get the container OOM-killed.** Each PDF uploaded queues a PDF preview (`PDFPreviewableDLProcessor`, PDFBox). Uploading 33 PDFs into a portal whose Docker VM was shared with three other portals ended in an OOM kill (`docker inspect` → `OOMKilled=true`, exit 0, no restart). Nothing was lost, and a re-run of the compare-first script finished the upload. Check `docker stats` before a large upload.
-
-#### Linking a File From a Structure's Attachment Field (Verified on 2026.Q4)
-
-- **The field must use a CMS file source.** Set the `Attachment` field's `fileSource` setting to `CMSBasicDocument` (or `userComputerToCMSBasicDocument`). With `documentsAndMedia`, every write answers `400 "The value is invalid for object field"` **even with the right value**, because `ObjectEntryLocalServiceImpl._validateGroup` rejects Documents and Media sources on a depot group. A published field's `fileSource` can be fixed with `PUT /o/object-admin/v1.0/object-fields/{id}` and the full field body.
-- **The value is the Basic Document's `file.id`**, read from its response. Neither the Basic Document entry's own `id` nor the id of a raw Documents and Media upload works: both answer the same `400`. (A `fileSource: CMSBasicDocument` field can also link a file by the ERC given to it, see above.)
-- **Alternative upload path (not re-run):** upload the raw file with `POST /o/headless-delivery/v1.0/asset-libraries/<space-id>/documents` (`multipart/form-data`), then create the Basic Document with `"file": <documentId>` and a `folderId` under `L_FILES`. If the upload answers `409 "A document already exists with title X"`, list `GET /o/headless-delivery/v1.0/asset-libraries/<space-id>/documents`, paging by `totalCount`, and reuse the existing id. Prefer `fileURL` or `fileBase64` above, which need one call.
-
-### 7. Vocabularies and Categories (Verified on 2026.Q3.1 and 2026.Q4.0)
-
-Vocabularies the CMS can use must live in the internal **CMS site**. A vocabulary created in a Space or an ordinary site is not offered by the CMS, and its categories on a CMS entry answer `400 "Asset category X does not belong to the object entry's scope"`.
-
-- **Resolve the site by ERC:** `GET /o/headless-admin-site/v1.0/sites/L_CMS`, then take its `id` (`name` `CMS`, friendly URL `/cms`). The id differs per instance (34445 on one 2026.Q3.1 portal, 20121 on a fresh 2026.Q4.0 bundle), so never hardcode it.
-- **Create the vocabulary** with `POST /o/headless-admin-taxonomy/v1.0/sites/<cms-site-id>/taxonomy-vocabularies`:
-
-  ```json
-  {
-  	"assetLibraries": [{"id": -1}],
-  	"assetTypes": [{"required": false, "subtype": "AllAssetSubtypes", "type": "AllAssetTypes", "typeId": 0}],
-  	"externalReferenceCode": "<vocabulary-erc>",
-  	"name": "<Vocabulary Name>",
-  	"projects": [{"id": -1}],
-  	"visibilityType": "PUBLIC"
-  }
-  ```
-
-  `assetLibraries: [{"id": -1}]` makes it available in every Space, and `projects: [{"id": -1}]` in every CMP project.
-- **Categories** are then created under the vocabulary as usual, and put on entries with `taxonomyCategoryIds` (step 5).
-- The CMS site also holds the CMP system vocabularies `L_CMP_PERSONAS` and `L_CMP_FUNNEL_STAGE` (`MANAGE_CMP_CAMPAIGNS_GUIDE.md`).
 
 ## Browsing and Searching Content
 
@@ -372,30 +310,11 @@ To make a whole Space reproducible, use one `batch` CET (`BATCH_OBJECT_CLIENT_EX
 - **Deleting a Space** (`DELETE .../asset-libraries/<space-erc>` → `204`) removes its entries, Basic Documents, folders, and Site connections, but **not** its structures, which are company-scoped definitions. Delete them explicitly, and re-check the `acceptAllGroups` rewrite above for any you keep.
 - **On the HSQLDB development database, deleting a CMS structure can hang forever** (2026.q3.2, twice). The chain is `ObjectDefinitionModelListener.onBeforeRemove` (in `com.liferay.site.cms.site.initializer`) → `PortalImpl.getClassNameId` → `ClassNameLocalServiceImpl.addClassName`. It needs a Tomcat restart, and leaves the definition half-deleted: every read then returns `400 "Someone may be trying to circumvent the permission checker…"`. Avoid deleting CMS structures on HSQLDB. Behavior on a production database was not tested.
 
-## Troubleshooting
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| A page bound to a structure renders nothing, even for an admin | The Space is not connected to the Site | `PUT …/asset-libraries/<space-erc>/connected-sites/<site-erc>` (step 2) |
-| Entries show as "Untitled Asset", blank or `None` | The name is not in a localized field named `title`, or `title` was left empty | Name the field `title`, point `titleObjectFieldName` at it, and send `title` and `title_i18n` on every entry |
-| Entries read back with no `title` at all, although you sent it | The structure was created without a `title` field | Add a localized `title` Text field |
-| Every entry write in the Space answers a bare `404`, reads still work | The accepted-Spaces setting was dropped, typically by a PATCH that replaced `objectDefinitionSettings` | PATCH the full merged settings list back |
-| `409` on a collection or by-ERC call | Called without a scope | Add `/scopes/<space-siteId-or-erc>` |
-| `400 The value is invalid for object field "<attachment>"` | The Basic Document's entry `id` or a raw upload id was passed | Pass the Basic Document's `file.id` |
-| Same `400`, with the right `file.id` | The field's `fileSource` is `documentsAndMedia`, which a depot rejects | Set `fileSource` to `CMSBasicDocument` (`PUT /object-fields/{id}` with the full field) |
-| Vocabulary visible on a site but missing in the CMS | Created in a Space or an ordinary site | Create it in the `L_CMS` site with `assetLibraries` and `projects` set to `[{"id": -1}]` |
-| `400 Asset category X does not belong to the object entry's scope` | A site category was put on an entry scoped to a depot | Use a category from a CMS site vocabulary |
-| `404` on a create with nested repeatable-group items | A new child carries an `externalReferenceCode` | Leave ERCs off new nested children |
-| `404` on a `PUT` with nested repeatable-group items | The stored children do not match the body | Update without the nested arrays, or delete and recreate seed items |
-| `PATCH` answers `200` but a localized field is unchanged | The flat form of a localized field was sent | PATCH `<field>_i18n` |
-
 ## Not Verified
 
 - The Control Panel path and label of the CMS app.
 - One Space connected to several Sites.
 - Request bodies for `copy`, `duplicate`, `expire`, `versions` and bulk tasks.
-- Whether the CMS UI adds a `title` field to structures it creates.
-- Editing one repeatable-group child in place.
 - Whether a Data Set or Form Container targets a CMS structure exactly like a plain object. It should, since it is one, but this was not exercised.
 
 ## Success Signal

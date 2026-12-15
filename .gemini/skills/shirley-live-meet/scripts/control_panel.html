@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shirley — Live Google Meet Co-Pilot</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --teal: #14b8a6;
+      --amber: #f59e0b; --green: #22c55e; --purple: #a855f7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding: 20px 24px;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 16px;
+    }
+    .brand h1 { margin: 0 0 4px; font-size: 1.4rem; }
+    .brand p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .badge.ok { border-color: var(--green); color: var(--green); }
+    .badge.warn { border-color: var(--amber); color: var(--amber); }
+    .badge.off { border-color: #ef4444; color: #fca5a5; }
+    .kill-btn {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: #991b1b; border: 1px solid #ef4444; color: #fef2f2; cursor: pointer;
+    }
+    .kill-btn:hover { background: #dc2626; }
+    .kill-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .mode-btn {
+      padding: 14px 16px; border-radius: 10px; border: 2px solid var(--border);
+      background: var(--card); color: var(--text); text-align: left; cursor: pointer;
+    }
+    .mode-btn strong { display: block; font-size: 0.98rem; margin-bottom: 3px; }
+    .mode-btn span { font-size: 0.82rem; color: var(--muted); }
+    .mode-btn.active-suggest { border-color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+    .mode-btn.active-live { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
+
+    .settings-bar {
+      display: grid; grid-template-columns: 1.5fr 1fr 0.85fr; gap: 12px; margin-bottom: 14px;
+    }
+    .panel-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .panel-box label {
+      display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px;
+    }
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .pill:hover { border-color: var(--teal); }
+    .pill.active { background: var(--teal); border-color: var(--teal); color: #042f2e; }
+
+    .meter-bar {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+      padding: 9px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .meter-track { flex: 1; height: 8px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--teal); transition: width 0.08s linear; }
+
+    .nudge-row { display: flex; gap: 10px; margin-bottom: 14px; }
+    .nudge-row input {
+      flex: 1; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 0.92rem;
+    }
+    .nudge-row button {
+      padding: 0 18px; border-radius: 8px; border: none; background: var(--teal);
+      color: #042f2e; font-weight: 700; cursor: pointer;
+    }
+
+    .feed {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; min-height: 360px; max-height: 52vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      padding: 11px 14px; border-radius: 10px; line-height: 1.5; font-size: 0.92rem;
+      border-left: 4px solid var(--border); background: rgba(15, 23, 42, 0.55);
+      white-space: pre-wrap;
+    }
+    .msg.meeting { border-left-color: #38bdf8; }
+    .msg.shirley { border-left-color: var(--green); }
+    .msg.tool { border-left-color: var(--purple); color: #e9d5ff; font-size: 0.83rem; }
+    .msg.system { border-left-color: var(--amber); color: var(--muted); font-size: 0.83rem; }
+    .msg small { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; opacity: 0.82; }
+
+    .battlecard {
+      background: linear-gradient(180deg, rgba(20, 184, 166, 0.10), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(20, 184, 166, 0.45);
+      border-left: 4px solid var(--teal);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bc-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .bc-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bc-tag {
+      background: var(--teal); color: #042f2e; font-size: 0.68rem; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px;
+    }
+    .bc-topic { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .bc-meta { display: flex; align-items: center; gap: 8px; }
+    .bc-time { font-size: 0.74rem; color: var(--muted); }
+    .bc-copy {
+      padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.74rem; font-weight: 600; cursor: pointer;
+    }
+    .bc-copy:hover { border-color: var(--teal); color: var(--teal); }
+    .bc-section-label {
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
+    }
+    .bc-points {
+      margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px;
+      font-size: 0.92rem; line-height: 1.45; color: var(--text);
+    }
+    .bc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px) { .bc-grid { grid-template-columns: 1fr; } }
+    .bc-proof {
+      background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px; padding: 9px 11px; font-size: 0.85rem; line-height: 1.45;
+      color: #bae6fd; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .bc-question {
+      background: rgba(245, 158, 11, 0.10); border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px; padding: 9px 11px; font-size: 0.88rem; line-height: 1.45; color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <h1>Shirley — Live Google Meet Co-Pilot</h1>
+        <p>Full Liferay Skills + Read-Only Live Liferay API + Mode 1 SE Battlecards + Native 24kHz VB-Cable</p>
+      </div>
+      <div class="badges">
+        <span id="in-badge" class="badge">In: Detecting...</span>
+        <span id="out-badge" class="badge">Out: Detecting...</span>
+        <span id="skills-badge" class="badge ok">Skills: Loaded</span>
+        <span id="gemini-badge" class="badge">Gemini Live: Connecting</span>
+        <button id="kill-btn" class="kill-btn" onclick="killBridge()" title="Stop shirley_meet.py immediately and close Gemini Live so zero tokens are used">⏹ Stop Bridge</button>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button id="btn-suggest" class="mode-btn active-suggest" onclick="setMode('suggest')">
+        <strong>🃏 Mode 1: SE Battlecards (Listen &amp; Suggest — Muted)</strong>
+        <span>Shirley hears you &amp; the Meet and pops instant Battlecards (talking points, proof point, discovery question). VB-Cable stays silent.</span>
+      </button>
+      <button id="btn-live" class="mode-btn" onclick="setMode('live')">
+        <strong>🎙️ Mode 2: Live Voice (Speaks via VB-Cable)</strong>
+        <span>Shirley listens and speaks directly into CABLE Input &rarr; Incognito Chrome's Microphone.</span>
+      </button>
+    </div>
+
+    <div class="settings-bar">
+      <div class="panel-box">
+        <label>Voice &amp; Persona (Reconnects Live Session)</label>
+        <div class="pill-group" id="voice-pills">
+          <button class="pill active" data-voice="yorkshire" onclick="setVoice('yorkshire')">👽 Shirley (South Yorkshire)</button>
+          <button class="pill" data-voice="us" onclick="setVoice('us')">🇺🇸 US Architect</button>
+          <button class="pill" data-voice="spanish" onclick="setVoice('spanish')">🇪🇸 Spanish Accent</button>
+          <button class="pill" data-voice="posh_uk" onclick="setVoice('posh_uk')">🇬🇧 UK Posh Lady</button>
+        </div>
+      </div>
+      <div class="panel-box">
+        <label>Answer Length &amp; Depth</label>
+        <div class="pill-group" id="depth-pills">
+          <button class="pill" data-depth="short" onclick="setDepth('short')">⚡ Short (~15s)</button>
+          <button class="pill active" data-depth="medium" onclick="setDepth('medium')">⚖️ Medium (~30s)</button>
+          <button class="pill" data-depth="deep" onclick="setDepth('deep')">🧠 Deep (~60s)</button>
+        </div>
+      </div>
+      <div class="panel-box">
+        <label>Language</label>
+        <div class="pill-group" id="lang-pills">
+          <button class="pill active" data-lang="en-GB" onclick="setLang('en-GB')">🇬🇧 English (UK)</button>
+          <button class="pill" data-lang="es-ES" onclick="setLang('es-ES')">🇪🇸 Español</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="meter-bar">
+      <span>Incoming Audio (Mic + Meet):</span>
+      <div class="meter-track"><div id="meter-fill" class="meter-fill"></div></div>
+      <span id="speaking-pill">Listening</span>
+    </div>
+
+    <div class="nudge-row">
+      <input id="nudge-input" type="text" placeholder="Ask or nudge Shirley (e.g. 'Explain how Liferay CMS Spaces, depot permissions, and proxy objects work')..." />
+      <button onclick="sendNudge()">Send to Shirley</button>
+    </div>
+
+    <div id="feed" class="feed">
+      <div class="msg system"><small>Ready</small>All Liferay skills and read-only live Liferay API tools are wired in. Pick your voice, depth, and mode above!</div>
+    </div>
+  </div>
+
+  <script>
+    const feed = document.getElementById("feed");
+    const inBadge = document.getElementById("in-badge");
+    const outBadge = document.getElementById("out-badge");
+    const skillsBadge = document.getElementById("skills-badge");
+    const geminiBadge = document.getElementById("gemini-badge");
+    const meterFill = document.getElementById("meter-fill");
+    const speakingPill = document.getElementById("speaking-pill");
+    const btnSuggest = document.getElementById("btn-suggest");
+    const btnLive = document.getElementById("btn-live");
+    const killBtn = document.getElementById("kill-btn");
+    const nudgeInput = document.getElementById("nudge-input");
+    let ws;
+    let bridgeStopped = false;
+
+    function escHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function addMsg(kind, label, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + kind;
+      div.innerHTML = `<small>${escHtml(label)}</small>${escHtml(text)}`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function addBattlecard(card) {
+      const pts = Array.isArray(card.talking_points) ? card.talking_points : [];
+      const plainText = [
+        `SE BATTLECARD: ${card.topic || "Liferay SE Battlecard"}`,
+        "",
+        "What to say:",
+        ...pts.map(p => `- ${p}`),
+        "",
+        `Proof point: ${card.proof_point || ""}`,
+        `Discovery question: ${card.discovery_question || ""}`,
+      ].join("\n");
+
+      const div = document.createElement("div");
+      div.className = "battlecard";
+      div.innerHTML = `
+        <div class="bc-head">
+          <div class="bc-title-wrap">
+            <span class="bc-tag">SE Battlecard</span>
+            <span class="bc-topic">${escHtml(card.topic || "Liferay SE Battlecard")}</span>
+          </div>
+          <div class="bc-meta">
+            <span class="bc-time">${escHtml(card.timestamp || "")}</span>
+            <button class="bc-copy" type="button">Copy</button>
+          </div>
+        </div>
+        <div>
+          <div class="bc-section-label">What to Say</div>
+          <ul class="bc-points">${pts.map(p => `<li>${escHtml(p)}</li>`).join("")}</ul>
+        </div>
+        <div class="bc-grid">
+          <div>
+            <div class="bc-section-label">Exact Liferay Proof Point</div>
+            <div class="bc-proof">${escHtml(card.proof_point || "—")}</div>
+          </div>
+          <div>
+            <div class="bc-section-label">Follow-Up Discovery Question</div>
+            <div class="bc-question">${escHtml(card.discovery_question || "—")}</div>
+          </div>
+        </div>
+      `;
+      const copyBtn = div.querySelector(".bc-copy");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(plainText);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+        } catch {}
+      });
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function updateStateUI(msg) {
+      btnSuggest.className = "mode-btn" + (msg.mode === "suggest" ? " active-suggest" : "");
+      btnLive.className = "mode-btn" + (msg.mode === "live" ? " active-live" : "");
+      document.querySelectorAll("#voice-pills .pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.voice === msg.voice);
+      });
+      document.querySelectorAll("#depth-pills .pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.depth === msg.depth);
+      });
+      document.querySelectorAll("#lang-pills .pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.lang === msg.language);
+      });
+    }
+
+    function send(obj) {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+    }
+    function setMode(mode) { send({ type: "set_mode", mode }); }
+    function setVoice(voice) { send({ type: "set_voice", voice }); }
+    function setDepth(depth) { send({ type: "set_depth", depth }); }
+    function setLang(language) { send({ type: "set_language", language }); }
+    function killBridge() {
+      if (bridgeStopped) return;
+      bridgeStopped = true;
+      killBtn.disabled = true;
+      killBtn.textContent = "Stopping...";
+      send({ type: "shutdown" });
+    }
+
+    function sendNudge() {
+      const text = nudgeInput.value.trim();
+      if (!text) return;
+      send({ type: "nudge", text });
+      addMsg("system", "SE Nudge -> Shirley", text);
+      nudgeInput.value = "";
+    }
+    nudgeInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendNudge(); });
+
+    function connect() {
+      ws = new WebSocket("ws://127.0.0.1:8765/ws/ui");
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "status") {
+          inBadge.textContent = "In: " + (msg.input_device || "None");
+          inBadge.className = "badge" + (msg.input_device ? " ok" : " warn");
+          outBadge.textContent = "Out: " + (msg.output_device || "VB-Cable missing");
+          outBadge.className = "badge" + (msg.has_vbcable ? " ok" : " warn");
+          skillsBadge.textContent = "Skills: " + (msg.skill_count || 0) + " docs indexed";
+          geminiBadge.textContent = msg.gemini_connected ? "Gemini Live: Connected" : "Gemini Live: Reconnecting";
+          geminiBadge.className = "badge" + (msg.gemini_connected ? " ok" : " warn");
+          updateStateUI(msg);
+        } else if (msg.type === "level") {
+          meterFill.style.width = Math.min(100, Math.round(msg.level * 100)) + "%";
+          speakingPill.textContent = msg.shirley_speaking ? "Shirley Speaking..." : "Listening";
+        } else if (msg.type === "battlecard") {
+          addBattlecard(msg);
+        } else if (msg.type === "transcript") {
+          addMsg(msg.speaker === "shirley" ? "shirley" : "meeting", msg.label, msg.text);
+        } else if (msg.type === "tool") {
+          addMsg("tool", "Live Tool Lookup", msg.text);
+        } else if (msg.type === "shutdown_ack") {
+          bridgeStopped = true;
+          killBtn.disabled = true;
+          killBtn.textContent = "⏹ Bridge Stopped";
+          inBadge.textContent = "In: Stopped";
+          inBadge.className = "badge off";
+          outBadge.textContent = "Out: Stopped";
+          outBadge.className = "badge off";
+          geminiBadge.textContent = "Gemini Live: Stopped (0 Tokens)";
+          geminiBadge.className = "badge off";
+          meterFill.style.width = "0%";
+          speakingPill.textContent = "Stopped";
+          addMsg("system", "Bridge Stopped (0 Tokens)", msg.text);
+        } else if (msg.type === "system") {
+          addMsg("system", "System", msg.text);
+        }
+      };
+      ws.onclose = () => {
+        if (!bridgeStopped) setTimeout(connect, 1500);
+      };
+    }
+    connect();
+  </script>
+</body>
+</html>
