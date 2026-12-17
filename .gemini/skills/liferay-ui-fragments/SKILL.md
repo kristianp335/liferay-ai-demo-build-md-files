@@ -20,3 +20,4 @@ Then read only what the task needs:
 | A custom form input fragment | [LIFERAY_FORM_FRAGMENT_GUIDE.md](references/LIFERAY_FORM_FRAGMENT_GUIDE.md) |
 | themeCSS, style books, master pages, site wide fonts | [THEME_AND_DESIGN_GUIDE.md](references/THEME_AND_DESIGN_GUIDE.md) |
 | A site header | Copy `.gemini/ef-header/` (see the development guide → "Reusing the Bundled Header") |
+| Animated hero backgrounds (WebGL2/Canvas/SVG or Veo 3.1 video heroes) | the `generate-hero-motion` skill |

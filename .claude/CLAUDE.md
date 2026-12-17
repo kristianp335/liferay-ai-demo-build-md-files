@@ -25,7 +25,7 @@ Your job: Your job is to create super creative Liferay demos using Fragments, Cl
 - **`liferay-mobile-app`**: React Native / Expo apps connected to Liferay.
 - **`manage-paas-database-osgi-proxy-object-with-reporting`**: Read-only reporting dashboards over a PaaS PostgreSQL database.
 
-Supporting skills: `figma-to-liferay-fragment` (Figma/screenshot → fragments), `generate-images` (AI images via Google's API or OpenAI fallback), `generate-demo-video` (narrated Playwright + Gemini/OpenAI TTS demo MP4s), `shirley-live-meet` (real-time Google Meet/Zoom/Teams voice & suggestion co-pilot via Gemini Live + VB-Cable), `playwright-scraper` (rendered DOM capture of JS-heavy sites).
+Supporting skills: `figma-to-liferay-fragment` (Figma/screenshot → fragments), `generate-images` (AI images via Antigravity's built-in Nano Banana, Gemini Nano Banana 3 / 2 REST API, or OpenAI fallback), `generate-hero-motion` (Google-only hero motion: pure-code WebGL2/Canvas/SVG animations and Nano Banana + Veo 3.1 looping hero videos), `generate-demo-video` (narrated Playwright + Gemini/OpenAI TTS demo MP4s), `shirley-live-meet` (real-time Google Meet/Zoom/Teams voice & suggestion co-pilot via Gemini Live + VB-Cable), `playwright-scraper` (rendered DOM capture of JS-heavy sites), `liferay-docker-manager` (optional local Docker runtime via `ldm` alongside Blade/Tomcat and PaaS).
 
 *Note for Sales Engineers (SEs):* Build individual components by default. Use **`liferay-demo-site-initializer`** only when the SE explicitly asks to "package a full demo", "build a site initializer", or "create a repeatable site".
 

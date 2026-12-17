@@ -18,5 +18,6 @@ Read the reference for the task before running commands:
 | Server-side slowness (SQL, JVM, caches) with Glowroot | [GLOWROOT_PERFORMANCE_GUIDE.md](references/GLOWROOT_PERFORMANCE_GUIDE.md) |
 | Connecting Analytics Cloud / LDP, tracking events | [MANAGE_ANALYTICS_GUIDE.md](references/MANAGE_ANALYTICS_GUIDE.md) |
 | Connecting AI Hub | the `liferay-ai-hub` skill |
+| Running Liferay locally with Docker (`ldm` — optional alternative to Blade/Tomcat or PaaS) | the `liferay-docker-manager` skill |
 
-Ask before restarting Tomcat or changing `portal-ext.properties`.
+Always ask the user which runtime they are using (local Blade/Tomcat, LDM Docker, or Liferay PaaS) before running deploy or server commands. Ask before restarting Tomcat/Docker or changing `portal-ext.properties`.

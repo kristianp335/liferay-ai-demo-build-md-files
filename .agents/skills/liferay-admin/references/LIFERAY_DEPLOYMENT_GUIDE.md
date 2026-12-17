@@ -1,6 +1,6 @@
 # Deploying to Liferay
 
-What goes where, and how to prove it worked. Fragment collections and client extensions are deployed **separately and differently**; never put both in one zip.
+What goes where, and how to prove it worked. Always ask the user which runtime they are using (**local Blade/Tomcat**, **LDM Docker**, or **Liferay PaaS**) before running deploy commands. For LDM Docker projects (where runtime/deployment folders live outside the workspace), see the `liferay-docker-manager` skill (`ldm link`, `ldm monitor`, `ldm deploy`). Fragment collections and client extensions are deployed **separately and differently**; never put both in one zip.
 
 | Artifact | Local bundle | Liferay PaaS |
 | --- | --- | --- |

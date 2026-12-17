@@ -8,7 +8,11 @@ Read `gradle.properties` in the workspace root:
 - `liferay.workspace.environment` — the active `configs/<env>/` (default `local`).
 - Gradle dependencies must match `target.platform.version`.
 
-## New Workspace
+## Runtime Choice (Ask First)
+
+Always ask the user which runtime they are using before starting the server or deploying: **local Blade/Tomcat** (below), **Liferay Docker Manager (`ldm`)** (optional — see the `liferay-docker-manager` skill; installed and stored outside the workspace), or **Liferay Cloud PaaS** (`LXC_CLOUD_PROJECT_GUIDE.md`).
+
+## New Workspace (Local Blade/Tomcat)
 
 1. No `gradle.properties` / `settings.gradle` in the root → the user runs `blade init -v <version>`.
 1. `blade server init` downloads the Tomcat bundle into `bundles/`.
